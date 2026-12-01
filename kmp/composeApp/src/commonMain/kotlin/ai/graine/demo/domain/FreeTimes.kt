@@ -9,7 +9,7 @@ import kotlin.time.Duration.Companion.minutes
  * calling hours allow; it does not know which of them the user has already
  * booked. Graine keeps one person's calls at least [CALL_GAP] apart, counting
  * their calls with every agent of the workspace, and declines a booking closer
- * than that with [SLOT_TAKEN] (it never moves a booking by itself). So an app
+ * than that with [SLOT_TAKEN] (a booking from an app is never moved by itself). So an app
  * drawing its own time picker leaves those times out ([free]), reads the
  * user's calls again after every booking or cancellation, and again when a
  * booking is declined: another call may have been booked meanwhile (by the
