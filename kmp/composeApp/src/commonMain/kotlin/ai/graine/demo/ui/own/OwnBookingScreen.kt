@@ -147,6 +147,13 @@ fun OwnBookingScreen(model: AppModel) {
                         }
                     }
                 }
+                // Graine keeps one person's calls 10 minutes apart: the times near a call already booked are not offered.
+                Text(
+                    OwnText.FREE_TIMES_NOTE,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp).testTag("own_booking_free_times"),
+                )
             }
 
             item(key = "reason") {

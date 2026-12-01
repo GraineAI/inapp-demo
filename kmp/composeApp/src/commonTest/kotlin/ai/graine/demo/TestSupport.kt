@@ -15,6 +15,7 @@ import ai.graine.inapp.kmp.GraineCallStatus
 import ai.graine.inapp.kmp.GraineMemory
 import ai.graine.inapp.kmp.GraineScheduledCall
 import ai.graine.inapp.kmp.GraineSchedulingRules
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.Instant
@@ -172,7 +173,13 @@ class FakeGraineClient : GraineClient {
         bookings += reason to agent
         return bookingResult.getOrThrow()
     }
-    override suspend fun scheduledCalls(agent: DemoAgent): List<GraineScheduledCall> = (listResults[agent] ?: Result.success(emptyList())).getOrThrow()
+    /** A gate the next scheduledCalls waits at, with the answer it read before waiting: a read that answers late. */
+    var listGate: CompletableDeferred<Unit>? = null
+    override suspend fun scheduledCalls(agent: DemoAgent): List<GraineScheduledCall> {
+        val answer = listResults[agent] ?: Result.success(emptyList())
+        listGate?.let { gate -> listGate = null; gate.await() }
+        return answer.getOrThrow()
+    }
     override suspend fun cancelScheduledCall(id: String, agent: DemoAgent): GraineCallStatus {
         cancelled += id to agent
         return cancelResult.getOrThrow()

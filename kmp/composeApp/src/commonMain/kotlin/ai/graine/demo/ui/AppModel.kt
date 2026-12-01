@@ -16,6 +16,7 @@ import ai.graine.demo.domain.DemoFormat
 import ai.graine.demo.domain.DemoScreen
 import ai.graine.demo.domain.DemoScreenContext
 import ai.graine.demo.domain.EndedCall
+import ai.graine.demo.domain.FreeTimes
 import ai.graine.demo.domain.ItemsState
 import ai.graine.demo.domain.OwnBooking
 import ai.graine.demo.domain.OwnText
@@ -678,10 +679,18 @@ class AppModel(
     val upcomingCalls: List<AgentCall> get() = calls.filter { it.call.isUpcoming }.sortedBy { it.call.at ?: Instant.DISTANT_FUTURE }
     val pastCalls: List<AgentCall> get() = calls.filter { !it.call.isUpcoming }.sortedByDescending { it.call.at ?: Instant.DISTANT_PAST }
 
-    /** Every configured agent's calls, each marked with its agent. One agent failing does not hide the other's. */
+    /** Which read of the calls is the latest: only its answer lands ([refreshCalls]). */
+    private var callsRead = 0
+
+    /**
+     * Every configured agent's calls, each marked with its agent. One agent failing does not hide the other's. Only
+     * the latest read lands: an earlier one answered late would bring back a call just cancelled, or leave out one
+     * just booked — and the app's own booking screen offers its times from this list ([takenTimes]).
+     */
     fun refreshCalls() {
         if (user == null) return
         val asked = user
+        val read = ++callsRead
         callsLoading = true
         scope.launch {
             val merged = mutableListOf<AgentCall>()
@@ -691,13 +700,22 @@ class AppModel(
                     .onSuccess { list -> merged += list.map { AgentCall(agent, it) } }
                     .onFailure { if (failure == null) failure = it }
             }
-            if (user != asked) return@launch
+            if (user != asked || read != callsRead) return@launch
             calls = merged.toList()
             callsError = failure?.let { words(it) }
             callsLoading = false
+            ownBookingFollowsCalls()
             describeScreen()
         }
     }
+
+    /**
+     * The times the user's calls hold, with any agent: each one still to ring — scheduled, ringing, or in a state this
+     * build does not know yet (Graine's "firing", say), which may still ring. Graine keeps one person's calls
+     * FreeTimes.CALL_GAP apart across every agent of the workspace.
+     */
+    private val takenTimes: List<Instant>
+        get() = calls.filter { it.call.isUpcoming || it.call.status is GraineCallStatus.Unknown }.mapNotNull { it.call.at }
 
     /** Whether [agent]'s booking button is on: its bookingState, as it stands. */
     fun canBook(agent: DemoAgent): Boolean = booking[agent]?.available == true
@@ -783,16 +801,25 @@ class AppModel(
         describeScreen()
     }
 
-    /** Read the SDK again — whether booking is on and why not, the rules, each day's times — keeping the choices that still fit. */
+    /**
+     * Read the SDK again — whether booking is on and why not, the rules, each day's times — keeping the choices that
+     * still fit. A booking on its way stays on its way: its Book stays off until Graine answers.
+     */
     fun refreshOwnBooking() {
         val b = ownBooking ?: return
-        ownBooking = readBooking(b.agent, b.day, b.reason, b.slot).copy(booked = b.booked)
+        ownBooking = readBooking(b.agent, b.day, b.reason, b.slot).copy(booked = b.booked, busy = b.busy)
+    }
+
+    /** The calls were read again: the times follow (a time taken meanwhile leaves the list), and what was said stays. */
+    private fun ownBookingFollowsCalls() {
+        val b = ownBooking ?: return
+        ownBooking = readBooking(b.agent, b.day, b.reason, b.slot).copy(booked = b.booked, busy = b.busy, refusal = b.refusal)
     }
 
     fun pickBookingDay(day: LocalDate) {
         val b = ownBooking ?: return
         if (b.busy) return
-        ownBooking = b.copy(day = day, slots = graine.bookingSlots(day, b.agent), slot = null, refusal = null, booked = null)
+        ownBooking = b.copy(day = day, slots = FreeTimes.free(graine.bookingSlots(day, b.agent), takenTimes), slot = null, refusal = null, booked = null)
     }
 
     fun pickBookingSlot(at: Instant) {
@@ -808,8 +835,10 @@ class AppModel(
 
     /**
      * Book the time picked, with what it is about — the SDK's scheduleCall, which checks the agent's rules first and
-     * then Graine's (calling hours, calls already booked). A refusal shows the SDK's own sentence; a booked call joins
-     * the list at once.
+     * then Graine's (calling hours, calls already booked). A booked call joins the list at once, so its time leaves
+     * the screen at once. A time Graine declines as taken (FreeTimes.SLOT_TAKEN: another of the user's calls is
+     * within 10 minutes — the agent booked one in a conversation, or another phone did) says so in the app's words
+     * and the calls are read again; any other refusal shows the SDK's own sentence.
      */
     fun bookOwn() {
         val b = ownBooking ?: return
@@ -824,14 +853,21 @@ class AppModel(
                 describeScreen()
                 refreshCalls()
             }.onFailure { e ->
-                ownBooking?.takeIf { it.agent == b.agent }?.let { ownBooking = it.copy(busy = false, refusal = refusal(e)) }
+                val taken = (e as? GraineException)?.code?.wire == FreeTimes.SLOT_TAKEN
+                ownBooking?.takeIf { it.agent == b.agent }?.let {
+                    ownBooking = it.copy(busy = false, refusal = if (taken) OwnText.TIME_TAKEN else refusal(e))
+                }
+                if (taken) refreshCalls()
             }
         }
     }
 
+    /** The screen as the SDK has it now: each day's times without the ones the user's calls hold ([takenTimes]). */
     private fun readBooking(agent: DemoAgent, day: LocalDate?, reason: String, slot: Instant?): OwnBooking {
         val rules = graine.schedulingRules(agent)
-        val days = OwnText.bookingDays(rules, Instant.fromEpochMilliseconds(now()), zone).map { it to graine.bookingSlots(it, agent) }
+        val taken = takenTimes
+        val days = OwnText.bookingDays(rules, Instant.fromEpochMilliseconds(now()), zone)
+            .map { it to FreeTimes.free(graine.bookingSlots(it, agent), taken) }
         val chosen = day?.takeIf { d -> days.any { it.first == d && it.second.isNotEmpty() } }
             ?: days.firstOrNull { it.second.isNotEmpty() }?.first
         val slots = days.firstOrNull { it.first == chosen }?.second.orEmpty()

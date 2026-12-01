@@ -181,6 +181,12 @@ object OwnText {
         else -> "Booking is not available here (${reason.replace('_', ' ')})."
     }
 
+    /** A booking declined because the user already has a call within 10 minutes of it (FreeTimes.SLOT_TAKEN). */
+    const val TIME_TAKEN = "You already have a call close to this time. Please pick another time."
+
+    /** Under the times: why a time may be missing (FreeTimes). */
+    const val FREE_TIMES_NOTE = "Times within 10 minutes of a call you already have are left out."
+
     /** The days a user may book on, in [zone]: today through the agent's `maxDaysAhead`. */
     fun bookingDays(rules: GraineSchedulingRules, now: Instant, zone: TimeZone): List<LocalDate> {
         val today = now.toLocalDateTime(zone).date

@@ -282,7 +282,7 @@ last refusal; in a debug build, this install's **Debug token** with **Copy** —
 on *Require a verified app* (`agent-setup/YOUR-APPS-AND-USERS.md`; the code: `kmp/README.md` → *Security — how this app
 is set up*). Then Home → **Your own design** and the same again, every screen drawn by the app: **Chat** (send, close, reopen — it
 continues), **Talk** (it starts only on its **Start**), **Call** (the app's call screen, its **Connection** card live
-and, after the call, final), the booking button (the app's own picker of the SDK's times), and **Public state** (every
+and, after the call, final), the booking button (the app's own picker of the SDK's times, without those within 10 minutes of a call already booked), and **Public state** (every
 value, live). Back to **Graine's screens**, and the SDK's own screens are there as before.
 
 ## 5. The 10-minute demo

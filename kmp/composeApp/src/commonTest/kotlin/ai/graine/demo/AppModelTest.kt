@@ -5,6 +5,7 @@ import ai.graine.demo.domain.DemoActionResult
 import ai.graine.demo.domain.DemoAgent
 import ai.graine.demo.domain.DemoScreen
 import ai.graine.demo.domain.EndedCall
+import ai.graine.demo.domain.OwnText
 import ai.graine.demo.graine.CallEvent
 import ai.graine.demo.ui.AppModel
 import ai.graine.demo.ui.DemoTab
@@ -17,6 +18,7 @@ import ai.graine.inapp.kmp.GraineErrorCode
 import ai.graine.inapp.kmp.GraineException
 import ai.graine.inapp.kmp.GraineMemory
 import ai.graine.inapp.kmp.GraineScheduledCall
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -440,6 +442,109 @@ class AppModelTest {
         advanceUntilIdle()
         assertEquals(sentence, m.ownBooking?.refusal, "the SDK's own sentence")
         assertFalse(m.ownBooking!!.busy)
+    }
+
+    /** 18:00 … 18:30 on 14 Oct, every 5 minutes, as bookingSlots offers them. */
+    private fun FakeGraineClient.withEvening(): FakeGraineClient = apply {
+        slots = { day -> if (day == LocalDate(2026, 10, 14)) (0..6).map { TestClock.instant(18, it * 5) } else emptyList() }
+    }
+
+    @Test
+    fun ownBookingLeavesOutTheTimesWithinTenMinutesOfACallWithAnyAgent() = runTest {
+        val fake = FakeGraineClient().withEvening().apply {
+            agents = listOf(DemoAgent.MAIN, DemoAgent.HELP)
+            // 18:10 with the main agent, 18:30 with the help agent (about to ring: a state this build does not know).
+            listResults[DemoAgent.MAIN] = Result.success(listOf(GraineScheduledCall("c1", TestClock.instant(18, 10), GraineCallStatus.Scheduled)))
+            listResults[DemoAgent.HELP] = Result.success(listOf(GraineScheduledCall("c2", TestClock.instant(18, 30), GraineCallStatus.Unknown("firing"))))
+        }
+        val (m, _) = model(fake)
+        m.signIn(TestPack.pack.users[0], memory = true)
+        m.chooseOwnDesign(true)
+        m.book()
+        advanceUntilIdle()
+        assertEquals(listOf(TestClock.instant(18), TestClock.instant(18, 20)), m.ownBooking?.slots, "Graine keeps one person's calls 10 minutes apart, whichever agent")
+        assertEquals(2, m.ownBooking?.days?.first()?.slotCount)
+        m.pickBookingSlot(TestClock.instant(18, 10))
+        assertNull(m.ownBooking?.slot, "a taken time cannot be picked")
+    }
+
+    @Test
+    fun aTimeJustBookedLeavesTheOwnPickerAndATimeDeclinedAsTakenSaysSoAndGoes() = runTest {
+        val fake = FakeGraineClient().withEvening()
+        val (m, _) = model(fake)
+        m.signIn(TestPack.pack.users[0], memory = true)
+        m.chooseOwnDesign(true)
+        m.book()
+        advanceUntilIdle()
+        assertEquals(7, m.ownBooking?.slots?.size)
+
+        m.pickBookingSlot(TestClock.instant(18, 10))
+        fake.listResults[DemoAgent.MAIN] = Result.success(listOf(GraineScheduledCall("s1", TestClock.instant(18, 10), GraineCallStatus.Scheduled)))
+        m.bookOwn()
+        advanceUntilIdle()
+        assertEquals(TestClock.instant(18, 10), m.ownBooking?.booked?.at)
+        assertEquals(
+            listOf(TestClock.instant(18), TestClock.instant(18, 20), TestClock.instant(18, 25), TestClock.instant(18, 30)),
+            m.ownBooking?.slots, "18:05, 18:10 and 18:15 are within 10 minutes of the call just booked",
+        )
+
+        // The agent booked 18:30 in a conversation meanwhile: Graine declines 18:25; the app says so in its own words,
+        // reads the calls again, and 18:25 and 18:30 leave the list.
+        m.pickBookingSlot(TestClock.instant(18, 25))
+        fake.listResults[DemoAgent.MAIN] = Result.success(listOf(
+            GraineScheduledCall("s1", TestClock.instant(18, 10), GraineCallStatus.Scheduled),
+            GraineScheduledCall("s2", TestClock.instant(18, 30), GraineCallStatus.Scheduled),
+        ))
+        fake.scheduleResult = Result.failure(GraineException(GraineErrorCode.Unknown("slot_taken"),
+            "This user already has a call booked for Wednesday 14 October at 6:30 pm, and calls are at least 10 minutes apart. " +
+                "The next free time is Wednesday 14 October at 6:40 pm."))
+        m.bookOwn()
+        advanceUntilIdle()
+        assertEquals(OwnText.TIME_TAKEN, m.ownBooking?.refusal)
+        assertEquals(listOf(TestClock.instant(18), TestClock.instant(18, 20)), m.ownBooking?.slots)
+        assertNull(m.ownBooking?.slot, "the declined time is not offered again")
+        assertFalse(m.ownBooking!!.busy)
+    }
+
+    @Test
+    fun aBookingOnItsWayStaysOnItsWayWhenTheScreenIsReadAgain() = runTest {
+        val fake = FakeGraineClient().withEvening()
+        val (m, _) = model(fake)
+        m.signIn(TestPack.pack.users[0], memory = true)
+        m.chooseOwnDesign(true)
+        m.book()
+        advanceUntilIdle()
+        m.pickBookingSlot(TestClock.instant(18, 10))
+        m.bookOwn()
+        // Before Graine answers, the agent's bookingState is read again and the calls answer: Book stays off.
+        m.refreshOwnBooking()
+        assertTrue(m.ownBooking!!.busy)
+        assertFalse(m.ownBooking!!.canBook, "no second booking while the first is on its way")
+        m.bookOwn()
+        advanceUntilIdle()
+        assertEquals(1, fake.scheduled.size, "one booking reached Graine")
+    }
+
+    @Test
+    fun onlyTheLatestReadOfTheCallsLands() = runTest {
+        val fake = FakeGraineClient().withEvening()
+        val (m, _) = model(fake)
+        m.signIn(TestPack.pack.users[0], memory = true)
+        advanceUntilIdle()
+        // A first read that answers late, with the list as it was (nothing booked) …
+        val late = CompletableDeferred<Unit>()
+        fake.listGate = late
+        m.refreshCalls()
+        runCurrent()
+        // … a second read, after a booking, that answers at once …
+        fake.listResults[DemoAgent.MAIN] = Result.success(listOf(GraineScheduledCall("s1", TestClock.instant(18, 10), GraineCallStatus.Scheduled)))
+        m.refreshCalls()
+        runCurrent()
+        assertEquals(listOf("s1"), m.calls.map { it.call.id })
+        // … then the first answer arrives: it does not land, so the booked time stays taken.
+        late.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("s1"), m.calls.map { it.call.id }, "the later read wins")
     }
 
     @Test
