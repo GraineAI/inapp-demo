@@ -18,8 +18,8 @@ rootProject.name = "graine-demo-android"
 include(":app")
 
 /*
- * THE LOCAL-SDK SWITCH. The app depends on the published ai.graine:inapp-android:0.14.4 and its WebRTC
- * module, ai.graine:inapp-android-rtc:0.14.4. To build it against SDK sources on this machine instead (a
+ * THE LOCAL-SDK SWITCH. The app depends on the published ai.graine:inapp-android:0.15.6 and its WebRTC
+ * module, ai.graine:inapp-android-rtc:0.15.6. To build it against SDK sources on this machine instead (a
  * version not on Maven Central yet), set in local.properties — for a checkout of
  * https://github.com/GraineAI/inapp-android beside this repository:
  *
