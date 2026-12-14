@@ -211,8 +211,8 @@ release.
 | App | Dependency | Registry |
 |---|---|---|
 | iOS | `GraineInApp` from `https://github.com/GraineAI/inapp-ios` and `GraineInAppRTC` from `https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.7 | Swift Package Manager (with CocoaPods: the same repositories, by tag) |
-| Android | `ai.graine:inapp-android:0.15.7` and `ai.graine:inapp-android-rtc:0.15.7` | Maven Central |
-| Kotlin Multiplatform | `ai.graine:inapp-kmp` 0.15.7 and the Compose helpers, `ai.graine:inapp-kmp-compose` 0.15.6, their latest (+ `inapp-android-rtc` 0.15.7, the Android SDK it builds on); iOS: `GraineInApp` and `GraineInAppRTC` 0.15.7, the iOS SDK it builds on | Maven Central, Swift Package Manager |
+| Android | `ai.graine:inapp-android:0.15.7` and `ai.graine:inapp-android-rtc:0.15.7` | [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (the same files are on Maven Central) |
+| Kotlin Multiplatform | `ai.graine:inapp-kmp` and the Compose helpers, `ai.graine:inapp-kmp-compose`, both 0.15.7 (+ `inapp-android-rtc` 0.15.7, the Android SDK it builds on); iOS: `GraineInApp` and `GraineInAppRTC` 0.15.7, the iOS SDK it builds on | [maven.graine.ai](https://maven.graine.ai), Swift Package Manager |
 | Flutter | `graine_inapp: ^0.14.4` | pub.dev |
 | React Native | `@graineai/inapp-react-native` ^0.44.1, `@graineai/inapp-react-native-calls` ^0.5.1 | npm |
 | Website | the loader, `https://www.graine.ai/embed/v1.js` | — |

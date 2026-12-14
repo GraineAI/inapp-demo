@@ -127,9 +127,10 @@ kotlin {
                 // from 0.14.11 it also says when Xcode links an older iOS SDK; from 0.14.12 a call whose audio unit would not
                 // start recovers, with iOS 0.14.11; from 0.14.13 a tapped call reaches the agent's voice sooner, with iOS 0.14.12;
                 // from 0.15.0 the agent's face — Show the agent's face — with iOS 0.15.0).
-                // The local-SDK switch in settings.gradle.kts replaces it with the SDK's sources until Maven Central has this version.
+                // Both from Graine's own Maven repository, maven.graine.ai, always at the same version. The local-SDK switch in
+                // settings.gradle.kts builds them from the SDK's sources instead.
                 implementation("ai.graine:inapp-kmp:0.15.7")
-                implementation("ai.graine:inapp-kmp-compose:0.15.6")
+                implementation("ai.graine:inapp-kmp-compose:0.15.7")
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.material3)

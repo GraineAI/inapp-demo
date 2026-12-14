@@ -28,7 +28,7 @@ graine.baseUrl=https://www.graine.ai
 # In-app calling, and the package in composeApp/google-services.json, for Graine to ring this app.
 graine.applicationId=com.yourcompany.grainedemo.kmp
 
-# Optional: build against the SDK's sources instead of Maven Central — checkouts of
+# Optional: build against the SDK's sources instead of the published ones — checkouts of
 # https://github.com/GraineAI/inapp-kmp and https://github.com/GraineAI/inapp-android (the same tag) in
 # ../graine-sdk/kmp and ../graine-sdk/android beside this repository (see README.md).
 # graine.kmpSdkDir=../../graine-sdk/kmp

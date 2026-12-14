@@ -24,13 +24,13 @@ screen). All people and records are fictional.
 
 The packs are bundled from `../usecases/*.json` at build time (task `bundleUseCases`); edit them there.
 
-**The app depends on `ai.graine:inapp-android:0.14.4` and its WebRTC module, `ai.graine:inapp-android-rtc:0.14.4`.
-Until Maven Central has them**, build against the
-SDK's sources — the public repository `https://github.com/GraineAI/inapp-android`, tag `0.14.4` once it is
-published (or any checkout of the SDK's sources). Beside this repository:
+**The app depends on `ai.graine:inapp-android:0.15.7` and its WebRTC module, `ai.graine:inapp-android-rtc:0.15.7`**,
+from Graine's own Maven repository, [maven.graine.ai](https://maven.graine.ai) (one line in `settings.gradle.kts`).
+To build against the SDK's sources instead — the public repository `https://github.com/GraineAI/inapp-android`, tag
+`0.15.7` (or any checkout of the SDK's sources) — clone it beside this repository:
 
 ```sh
-git clone --branch 0.14.4 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
+git clone --branch 0.15.7 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
 ```
 
 and in `local.properties`:
@@ -40,7 +40,7 @@ graine.sdkDir=../../inapp-android
 ```
 
 (or `-Pgraine.sdkDir=…`, or `GRAINE_ANDROID_SDK_DIR`). Gradle then builds the SDK and its WebRTC module from that
-checkout in place of the published artifacts. Remove the line once Maven Central has 0.14.4.
+checkout in place of the published artifacts. Remove the line to go back.
 
 ## What is where
 

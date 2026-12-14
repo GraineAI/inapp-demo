@@ -11,6 +11,6 @@ graine.baseUrl=https://www.graine.ai
 # and the package in app/google-services.json, for Graine to ring this app.
 graine.applicationId=com.yourcompany.grainedemo
 
-# Optional: build against the SDK's sources instead of Maven Central — a checkout of
+# Optional: build against the SDK's sources instead of the published ones — a checkout of
 # https://github.com/GraineAI/inapp-android (the same tag) beside this repository.
 # graine.sdkDir=../../inapp-android

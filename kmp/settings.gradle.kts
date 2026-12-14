@@ -9,6 +9,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Graine's SDK comes from Graine's own Maven repository: asked first, and only for ai.graine. What it does
+        // not have (versions before 0.15.7) comes from Maven Central, as every other library does.
+        maven("https://maven.graine.ai") { content { includeGroup("ai.graine") } }
         google()
         mavenCentral()
     }
@@ -20,7 +23,7 @@ include(":composeApp")
 /*
  * THE LOCAL-SDK SWITCH. The app depends on the published ai.graine:inapp-kmp and
  * ai.graine:inapp-kmp-compose. To build it against the SDK's sources on this machine instead
- * (a version not on Maven Central yet), set in local.properties — for checkouts of
+ * (a version that is not published yet), set in local.properties — for checkouts of
  * https://github.com/GraineAI/inapp-kmp and inapp-android in ../graine-sdk/kmp and ../graine-sdk/android:
  *
  *     graine.kmpSdkDir=../../graine-sdk/kmp
