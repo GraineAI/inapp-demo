@@ -25,15 +25,15 @@ needed only to change it.
 
 **The SDK comes from Swift Package Manager**: `GraineDemo.xcodeproj` takes `GraineInApp` from
 `https://github.com/GraineAI/inapp-ios` and its WebRTC module, `GraineInAppRTC`, from
-`https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.7 (public repositories), and Xcode fetches the packages
+`https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.8 (public repositories), and Xcode fetches the packages
 on first open. (With CocoaPods, an app names the same repositories by tag; this demo uses Swift Package Manager.)
 
 **To build against SDK sources on your machine instead** (for example a fix that is not released yet), use the
 local-SDK switch:
 
 ```sh
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-ios ../../inapp-ios           # from ios/: beside this repository
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-ios-rtc ../../inapp-ios-rtc
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-ios ../../inapp-ios           # from ios/: beside this repository
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-ios-rtc ../../inapp-ios-rtc
 ./use-local-sdk.sh                                  # sources at ../../inapp-ios and ../../inapp-ios-rtc
 GRAINE_IOS_SDK_PATH=/path/to/inapp-ios ./use-local-sdk.sh    # the WebRTC module beside it, or GRAINE_IOS_RTC_SDK_PATH
 ```
@@ -85,7 +85,8 @@ and is listed once it has closed.
 
 ## Calls on a real device
 
-Phone-style calls need a device (the simulator has no CallKit or VoIP push).
+Phone-style calls need an iPhone. The simulator has no call screen and gets no VoIP push: a call there ends at once,
+and the app says "Calls need a real iPhone".
 
 1. Signing & Capabilities already declares **Push Notifications** and **Background Modes** (audio, voice
    over IP); select your team.
@@ -116,8 +117,8 @@ It answers what the SDK asks — the agent's design and settings, booked calls, 
 and the voice bar; nothing is real (no model, no audio). More launch arguments sign in and open a screen, for
 screenshots — `-GraineDemoUser MRN-000981 -GraineDemoOpen chat -GraineDemoSay "Book a check-in call"`, or
 `-GraineDemoOpen book` for the booking sheet, `past_sessions` or `transcript` for Past sessions; the full list is at the top of `OfflineDemo` in
-`GraineDemo/Domain/AppConfig.swift`. A simulator has no CallKit:
-calls cannot ring or connect there, and a ring shows as missed. The pictures in
+`GraineDemo/Domain/AppConfig.swift`. The simulator holds no call:
+a call or a ring there ends at once, and the app says why. The pictures in
 [`../docs/screenshots/`](../docs/screenshots/) were taken this way.
 
 ## Memory, in two minutes

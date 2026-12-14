@@ -111,7 +111,8 @@ and [docs/integration-guide.pdf](docs/integration-guide.pdf).
 ## What you need
 
 - A Graine workspace with dashboard access.
-- For the apps: a real iPhone and/or Android phone (calls and rings do not work in simulators).
+- For the apps: a real iPhone and/or Android phone. The iPhone simulator holds no call (the app says so); an Android
+  emulator places calls, but is never rung.
 - React Native: Node.js 18+, Xcode 16+ with CocoaPods, Android Studio with JDK 17.
 - Flutter: Flutter 3.24+ (Dart 3.5+), plus Xcode and Android Studio as above.
 - iOS: Xcode 16+ (iOS 16+). Android: Android Studio, JDK 17 (Android 8.0+). Website: any static server.
@@ -203,16 +204,16 @@ The Flutter app's `ios/Podfile` already enables the microphone and notification 
 
 ### Where the SDKs come from
 
-Every app uses a published release: **0.15.7** for iOS, Android and Kotlin Multiplatform, **0.14.4** for Flutter; React Native 0.44.1,
+Every app uses a published release: **0.15.8** for iOS, Android and Kotlin Multiplatform, **0.14.4** for Flutter; React Native 0.44.1,
 calls 0.5.1. The sources of the iOS (and its
 WebRTC module), Android, Kotlin Multiplatform and Flutter SDKs are public repositories (MIT licence), tagged with each
 release.
 
 | App | Dependency | Registry |
 |---|---|---|
-| iOS | `GraineInApp` from `https://github.com/GraineAI/inapp-ios` and `GraineInAppRTC` from `https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.7 | Swift Package Manager (with CocoaPods: the same repositories, by tag) |
-| Android | `ai.graine:inapp-android:0.15.7` and `ai.graine:inapp-android-rtc:0.15.7` | [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (the same files are on Maven Central) |
-| Kotlin Multiplatform | `ai.graine:inapp-kmp` and the Compose helpers, `ai.graine:inapp-kmp-compose`, both 0.15.7 (+ `inapp-android-rtc` 0.15.7, the Android SDK it builds on); iOS: `GraineInApp` and `GraineInAppRTC` 0.15.7, the iOS SDK it builds on | [maven.graine.ai](https://maven.graine.ai), Swift Package Manager |
+| iOS | `GraineInApp` from `https://github.com/GraineAI/inapp-ios` and `GraineInAppRTC` from `https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.8 | Swift Package Manager (with CocoaPods: the same repositories, by tag) |
+| Android | `ai.graine:inapp-android:0.15.8` and `ai.graine:inapp-android-rtc:0.15.8` | [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository, with the WebRTC engine their calls run on |
+| Kotlin Multiplatform | `ai.graine:inapp-kmp` and the Compose helpers, `ai.graine:inapp-kmp-compose`, both 0.15.8 (+ `inapp-android-rtc` 0.15.8, the Android SDK it builds on); iOS: `GraineInApp` and `GraineInAppRTC` 0.15.8, the iOS SDK it builds on | [maven.graine.ai](https://maven.graine.ai), Swift Package Manager |
 | Flutter | `graine_inapp: ^0.14.4` | pub.dev |
 | React Native | `@graineai/inapp-react-native` ^0.44.1, `@graineai/inapp-react-native-calls` ^0.5.1 | npm |
 | Website | the loader, `https://www.graine.ai/embed/v1.js` | — |

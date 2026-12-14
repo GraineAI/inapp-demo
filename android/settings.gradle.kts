@@ -9,9 +9,14 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        // Graine's SDK comes from Graine's own Maven repository: asked first, and only for ai.graine. What it does
-        // not have (versions before 0.15.7) comes from Maven Central, as every other library does.
-        maven("https://maven.graine.ai") { content { includeGroup("ai.graine") } }
+        // Graine's SDK, and the WebRTC engine its calls run on, come from Graine's own Maven repository: asked first, and
+        // only for these two groups. Every other library comes from Google and Maven Central, as in any app.
+        maven("https://maven.graine.ai") {
+            content {
+                includeGroup("ai.graine")
+                includeGroup("io.github.webrtc-sdk")
+            }
+        }
         google()
         mavenCentral()
     }
@@ -21,8 +26,8 @@ rootProject.name = "graine-demo-android"
 include(":app")
 
 /*
- * THE LOCAL-SDK SWITCH. The app depends on the published ai.graine:inapp-android:0.15.7 and its WebRTC
- * module, ai.graine:inapp-android-rtc:0.15.7. To build it against SDK sources on this machine instead (a
+ * THE LOCAL-SDK SWITCH. The app depends on the published ai.graine:inapp-android:0.15.8 and its WebRTC
+ * module, ai.graine:inapp-android-rtc:0.15.8. To build it against SDK sources on this machine instead (a
  * version that is not published yet), set in local.properties — for a checkout of
  * https://github.com/GraineAI/inapp-android beside this repository:
  *

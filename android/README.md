@@ -24,13 +24,13 @@ screen). All people and records are fictional.
 
 The packs are bundled from `../usecases/*.json` at build time (task `bundleUseCases`); edit them there.
 
-**The app depends on `ai.graine:inapp-android:0.15.7` and its WebRTC module, `ai.graine:inapp-android-rtc:0.15.7`**,
-from Graine's own Maven repository, [maven.graine.ai](https://maven.graine.ai) (one line in `settings.gradle.kts`).
+**The app depends on `ai.graine:inapp-android:0.15.8` and its WebRTC module, `ai.graine:inapp-android-rtc:0.15.8`**,
+from Graine's own Maven repository, [maven.graine.ai](https://maven.graine.ai) (one block in `settings.gradle.kts`, which brings the WebRTC engine from there too).
 To build against the SDK's sources instead — the public repository `https://github.com/GraineAI/inapp-android`, tag
-`0.15.7` (or any checkout of the SDK's sources) — clone it beside this repository:
+`0.15.8` (or any checkout of the SDK's sources) — clone it beside this repository:
 
 ```sh
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
 ```
 
 and in `local.properties`:

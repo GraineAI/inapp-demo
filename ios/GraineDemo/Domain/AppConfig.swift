@@ -71,7 +71,7 @@ struct AppConfig: Equatable {
  *                                 | past_sessions (the chat, then its Past sessions) | transcript (the newest one's transcript)
  *     -GraineDemoSay <text>       in the chat, send this a moment after it opens (-GraineDemoSayAfter <seconds>, 2)
  *     -GraineDemoRing <seconds>   that long after sign-in, a booked call rings as Graine's VoIP push would ring it
- *                                 (on a phone; a simulator has no CallKit, so the SDK shows the call as missed)
+ *                                 (on an iPhone; the simulator holds no call, so the SDK ends it and says why)
  */
 enum OfflineDemo {
     /// The stand-in keys `scripts/offline-server.mjs` accepts, one per agent.

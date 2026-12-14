@@ -80,15 +80,15 @@ How to create them, step by step (the APNs key, the Firebase service account):
 
 ## 3. Run each app
 
-**Where the SDKs come from** — the committed manifests name 0.15.7 for iOS, Android and Kotlin Multiplatform, 0.14.4
+**Where the SDKs come from** — the committed manifests name 0.15.8 for iOS, Android and Kotlin Multiplatform, 0.14.4
 for Flutter, and React Native 0.44.1 with calls 0.5.1. Every app includes the SDK's WebRTC module — iOS `GraineInAppRTC`, Android `inapp-android-rtc`, Flutter `GRAINE_WEBRTC` / `graineWebRtc`, React Native the calls plugin's `webrtc: true` — so calls and answered rings carry their audio over WebRTC. The apps build from the registries; the local-SDK switch
 below is only for building against SDK sources on your machine:
 
 | Registry | Live | Used by |
 |---|:-:|---|
-| Swift Package Manager (`https://github.com/GraineAI/inapp-ios`, from 0.15.7) | yes | iOS; the Kotlin Multiplatform app's iOS side |
+| Swift Package Manager (`https://github.com/GraineAI/inapp-ios`, from 0.15.8) | yes | iOS; the Kotlin Multiplatform app's iOS side |
 | npm (`@graineai/inapp-react-native` 0.44.1, `@graineai/inapp-react-native-calls` 0.5.1) | yes | React Native |
-| [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (`ai.graine:inapp-android`, `ai.graine:inapp-android-rtc`, `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` 0.15.7, and the WebRTC engine their calls run on) | yes | Android, Kotlin Multiplatform |
+| [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (`ai.graine:inapp-android`, `ai.graine:inapp-android-rtc`, `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` 0.15.8, and the WebRTC engine their calls run on) | yes | Android, Kotlin Multiplatform |
 | Maven Central | yes | every other library of the Gradle builds |
 | pub.dev (`graine_inapp` 0.14.4) | yes | Flutter |
 | CocoaPods trunk (`GraineInApp` 0.14.5) | yes | not used by these apps |
@@ -99,9 +99,10 @@ repository root); each switch is undone by removing it, and `node scripts/check-
 React Native or Flutter manifest still points at local sources.
 
 What works where: chat, components, memory, screen context, actions, the voice bar and booking work in a
-simulator or emulator. Phone-style calls and rings need a **real phone**: the iOS simulator has no CallKit or
-VoIP push, and hosted ringing needs a device registered with push credentials. In the emulator, voice needs the
-host microphone turned on (Extended controls → Microphone).
+simulator or emulator. Phone-style calls and rings need a **real phone**: the iOS simulator has no call screen and
+gets no VoIP push, so a call there ends at once and the app says "Calls need a real iPhone", and hosted ringing
+needs a device registered with push credentials. An Android emulator places calls; voice there needs the host
+microphone turned on (Extended controls → Microphone).
 
 **The agent's face (Avatar) needs SDK 0.15.0** — iOS, Android and Kotlin Multiplatform, which the iOS, Android and
 Kotlin Multiplatform apps here use. The website needs nothing: its widget draws the face already.
@@ -110,12 +111,12 @@ Kotlin Multiplatform apps here use. The website needs nothing: its widget draws 
 
 Xcode 16+. Copy `ios/Config.example.xcconfig` to `ios/Config.xcconfig` and set `GRAINE_PUBLISHABLE_KEY`,
 `GRAINE_HELP_PUBLISHABLE_KEY`, and for a phone `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER`. The SDK comes
-from Swift Package Manager (0.15.7). Optional, to build against SDK sources on your machine instead, the switch
+from Swift Package Manager (0.15.8). Optional, to build against SDK sources on your machine instead, the switch
 (XcodeGen; it writes `GraineDemoLocal.xcodeproj`, git-ignored — use it in place of `GraineDemo.xcodeproj` below):
 
 ```sh
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-ios ../inapp-ios
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-ios-rtc ../inapp-ios-rtc
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-ios ../inapp-ios
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-ios-rtc ../inapp-ios-rtc
 ios/use-local-sdk.sh                 # GraineInApp and its WebRTC module, GraineInAppRTC, from these checkouts
 
 cd ios
@@ -136,10 +137,10 @@ offline demo draws every screen in the simulator: [`ios/README.md`](ios/README.m
 
 Android Studio, JDK 17. Copy `android/local.properties.example` to `android/local.properties` and set
 `sdk.dir`, `graine.publishableKey`, `graine.helpPublishableKey`, `graine.applicationId`. The SDK comes from
-[maven.graine.ai](https://maven.graine.ai) (0.15.7). Optional — to build against SDK sources on your machine instead, the switch:
+[maven.graine.ai](https://maven.graine.ai) (0.15.8). Optional — to build against SDK sources on your machine instead, the switch:
 
 ```sh
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-android ../inapp-android
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-android ../inapp-android
 echo "graine.sdkDir=../../inapp-android" >> android/local.properties
 
 cd android
@@ -203,9 +204,9 @@ The website has no phone-style calls; a call booked there rings the person's pho
 ## 4. Kotlin Multiplatform, on Android and the iOS simulator
 
 One Compose Multiplatform app in `kmp/`, on `ai.graine:inapp-kmp` and the Compose helpers,
-`ai.graine:inapp-kmp-compose`, both **0.15.7** from [maven.graine.ai](https://maven.graine.ai) (every state the SDK's own screens read is public: Home's **Your own
-design** draws them all in the app), with GraineInApp 0.15.7 on iOS — the iOS SDK the multiplatform SDK 0.15.7 builds on
-(on Android, the Android SDK 0.15.7).
+`ai.graine:inapp-kmp-compose`, both **0.15.8** from [maven.graine.ai](https://maven.graine.ai) (every state the SDK's own screens read is public: Home's **Your own
+design** draws them all in the app), with GraineInApp 0.15.8 on iOS — the iOS SDK the multiplatform SDK 0.15.8 builds on
+(on Android, the Android SDK 0.15.8).
 
 **You need** a Mac with Xcode 16 or newer and an iOS simulator, JDK 17 (`/usr/libexec/java_home -v 17` finds it),
 the Android SDK with platform 36 (Android Studio puts it in `~/Library/Android/sdk`), and an emulator (Android
@@ -222,8 +223,8 @@ In `kmp/local.properties` set `sdk.dir`, `graine.publishableKey` (and `graine.he
 and `graine.applicationId` (the commands below use the default, `com.example.grainedemo.kmp`). In
 `kmp/iosApp/Config.xcconfig` set the same keys, `PRODUCT_BUNDLE_IDENTIFIER`, and `DEVELOPMENT_TEAM` for an iPhone.
 
-**Optional: the SDK from its sources** (the app normally takes 0.15.7 from maven.graine.ai, with the Android SDK under
-it at 0.15.7, and GraineInApp 0.15.7 from Swift Package Manager; to try a version not published there, this is how it builds) — the
+**Optional: the SDK from its sources** (the app normally takes 0.15.8 from maven.graine.ai, with the Android SDK under
+it at 0.15.8, and GraineInApp 0.15.8 from Swift Package Manager; to try a version not published there, this is how it builds) — the
 multiplatform SDK with the Android SDK its Android side builds on (`kmp` and `android` side by side), and the iOS SDK
 with its WebRTC module (`ios` and `ios-rtc` side by side):
 
@@ -235,8 +236,8 @@ GRAINE_IOS_SDK_PATH=/path/to/sdk/ios kmp/iosApp/use-local-sdk.sh    # writes kmp
 The tagged public repositories work for the Kotlin side, cloned beside this repository:
 
 ```sh
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-kmp ../graine-sdk/kmp
-git clone --branch 0.15.7 https://github.com/GraineAI/inapp-android ../graine-sdk/android   # the Android SDK KMP 0.15.7 builds on
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-kmp ../graine-sdk/kmp
+git clone --branch 0.15.8 https://github.com/GraineAI/inapp-android ../graine-sdk/android   # the Android SDK KMP 0.15.8 builds on
 echo "graine.kmpSdkDir=../../graine-sdk/kmp" >> kmp/local.properties
 ```
 
@@ -265,7 +266,7 @@ xcrun simctl install "$SIM" build/ios/Build/Products/Debug-iphonesimulator/Grain
 xcrun simctl launch "$SIM" com.example.grainedemo.kmp    # your PRODUCT_BUNDLE_IDENTIFIER
 ```
 
-`iosApp/iosApp.xcodeproj` takes GraineInApp 0.15.7 from Swift Package Manager — no checkouts, no `graine.kmpSdkDir`.
+`iosApp/iosApp.xcodeproj` takes GraineInApp 0.15.8 from Swift Package Manager — no checkouts, no `graine.kmpSdkDir`.
 With the SDK's sources (above), build the `iosApp/iosAppLocal.xcodeproj` that `iosApp/use-local-sdk.sh` generates
 instead. On an iPhone: open `iosApp/iosApp.xcodeproj` in Xcode, choose
 the iPhone, **Run** (calls and rings need a real iPhone).
@@ -326,7 +327,7 @@ scheduling**, **Memory → People** and **Call History**.
 2. **"No publishable key is set"** and Continue stays off — the configuration file is missing or the app was
    not rebuilt: `Config.xcconfig` and `local.properties` are read at build time; React Native reads `.env` when
    the bundler starts (`npx expo start --clear`); Flutter reads `--dart-define-from-file` at `flutter run`.
-3. **`Could not find ai.graine:inapp-android:0.15.7`** (or `inapp-android-rtc`, `inapp-kmp`, `inapp-kmp-compose`) — the
+3. **`Could not find ai.graine:inapp-android:0.15.8`** (or `inapp-android-rtc`, `inapp-kmp`, `inapp-kmp-compose`) — the
    SDK comes from [maven.graine.ai](https://maven.graine.ai). When Gradle lists that address among the places it
    searched, your network does not let the build through: allow `maven.graine.ai` over HTTPS, or add it to your mirror
    ([how](https://www.graine.ai/docs/in-app/maven#behind-a-mirror-or-a-firewall)). To build against SDK sources, set
@@ -357,13 +358,13 @@ scheduling**, **Memory → People** and **Call History**.
    SDK's own builds find the Android SDK through `ANDROID_HOME` or the `sdk.dir` the switch hands them from
    `kmp/local.properties`: set `sdk.dir` there (Android Studio writes it when it opens `kmp/`), or
    `export ANDROID_HOME=$HOME/Library/Android/sdk`.
-10. **Xcode: `no versions of 'inapp-ios' match the requirement 0.15.7..<1.0.0`** — Xcode keeps an older list of the
+10. **Xcode: `no versions of 'inapp-ios' match the requirement 0.15.8..<1.0.0`** — Xcode keeps an older list of the
    package's versions: **File → Packages → Update to Latest Package Versions**. To build against the iOS SDK's sources
    instead, run `kmp/iosApp/use-local-sdk.sh` with `GRAINE_IOS_SDK_PATH` at them (the WebRTC module beside it,
    in `ios-rtc`, or `GRAINE_IOS_RTC_SDK_PATH`) and build `kmp/iosApp/iosAppLocal.xcodeproj`.
 11. **iOS: the booking button stays off, or `presentBooking` fails with `Unavailable`, though the agent can be
    booked** — the app links a GraineInApp older than the one the multiplatform SDK builds on (0.7.0 has no booking
-   sheet): link that version, 0.15.7 for the multiplatform SDK 0.15.7.
+   sheet): link that version, 0.15.8 for the multiplatform SDK 0.15.8.
 12. **Kotlin Multiplatform: nothing connects after a switch under Your app and your users was turned on** — **Profile →
    Security** names the refusal for each agent: `app_not_allowed` (this build is not under that agent's **Your apps**:
    add its bundle ID and Team ID, or its package and this computer's debug-key SHA-256), *not verified — debug token
