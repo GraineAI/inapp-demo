@@ -9,9 +9,14 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        // Graine's SDK comes from Graine's own Maven repository: asked first, and only for ai.graine. What it does
-        // not have (versions before 0.15.7) comes from Maven Central, as every other library does.
-        maven("https://maven.graine.ai") { content { includeGroup("ai.graine") } }
+        // Graine's SDK, and the WebRTC engine its calls run on, come from Graine's own Maven repository: asked first, and
+        // only for these two groups. Every other library comes from Google and Maven Central, as in any app.
+        maven("https://maven.graine.ai") {
+            content {
+                includeGroup("ai.graine")
+                includeGroup("io.github.webrtc-sdk")
+            }
+        }
         google()
         mavenCentral()
     }

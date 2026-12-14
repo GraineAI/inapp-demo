@@ -62,8 +62,9 @@ android {
         applicationId = setting("graine.applicationId", "GRAINE_APPLICATION_ID", "com.example.grainedemo.kmp")
         minSdk = 26
         targetSdk = 36
-        // The build number, as the iOS app's CURRENT_PROJECT_VERSION: an APK and an IPA of the same code carry the same one.
-        versionCode = 20
+        // The build number, as the iOS app's CURRENT_PROJECT_VERSION: an APK and an IPA of the same code carry the same one
+        // (-Pgraine.buildNumber=… beside xcodebuild's CURRENT_PROJECT_VERSION=…).
+        versionCode = setting("graine.buildNumber", "GRAINE_BUILD_NUMBER", "20").toInt()
         versionName = "1.0.0"
         buildConfigField("String", "GRAINE_PUBLISHABLE_KEY", "\"${setting("graine.publishableKey", "GRAINE_PUBLISHABLE_KEY", "")}\"")
         // Optional: a second agent (the pack's help desk) for the Help tab.

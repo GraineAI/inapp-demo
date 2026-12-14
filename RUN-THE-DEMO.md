@@ -88,8 +88,8 @@ below is only for building against SDK sources on your machine:
 |---|:-:|---|
 | Swift Package Manager (`https://github.com/GraineAI/inapp-ios`, from 0.15.7) | yes | iOS; the Kotlin Multiplatform app's iOS side |
 | npm (`@graineai/inapp-react-native` 0.44.1, `@graineai/inapp-react-native-calls` 0.5.1) | yes | React Native |
-| [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (`ai.graine:inapp-android`, `ai.graine:inapp-android-rtc`, `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` 0.15.7) | yes | Android, Kotlin Multiplatform |
-| Maven Central (Graine's earlier versions) | yes | every other library of the Gradle builds |
+| [maven.graine.ai](https://maven.graine.ai), Graine's own Maven repository (`ai.graine:inapp-android`, `ai.graine:inapp-android-rtc`, `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` 0.15.7, and the WebRTC engine their calls run on) | yes | Android, Kotlin Multiplatform |
+| Maven Central | yes | every other library of the Gradle builds |
 | pub.dev (`graine_inapp` 0.14.4) | yes | Flutter |
 | CocoaPods trunk (`GraineInApp` 0.14.5) | yes | not used by these apps |
 

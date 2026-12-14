@@ -46,7 +46,7 @@ so both platforms read the same files); edit them there.
 
 **The published SDK, or its sources.** The app is pinned to Kotlin Multiplatform SDK **0.15.7**:
 `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` 0.15.7 from Graine's own Maven repository,
-[maven.graine.ai](https://maven.graine.ai) (one line in `settings.gradle.kts`; on Android they build on the Android
+[maven.graine.ai](https://maven.graine.ai) (one block in `settings.gradle.kts`, which brings the WebRTC engine from there too; on Android they build on the Android
 SDK 0.15.7, with `ai.graine:inapp-android-rtc` 0.15.7 for WebRTC calls), and on iOS the SDK it builds on, GraineInApp and
 GraineInAppRTC 0.15.7, from Swift Package Manager (`iosApp/iosApp.xcodeproj`). They are published, so nothing is set:
 build and run as below.
