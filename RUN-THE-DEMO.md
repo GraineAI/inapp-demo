@@ -201,9 +201,10 @@ The website has no phone-style calls; a call booked there rings the person's pho
 
 ## 4. Kotlin Multiplatform, on Android and the iOS simulator
 
-One Compose Multiplatform app in `kmp/`, on `ai.graine:inapp-kmp` and `ai.graine:inapp-kmp-compose` **0.15.6**
-(every state the SDK's own screens read is public: Home's **Your own design** draws them all in the app), with
-GraineInApp 0.15.6 on iOS — the iOS SDK the multiplatform SDK 0.15.6 builds on (on Android, the Android SDK 0.15.6).
+One Compose Multiplatform app in `kmp/`, on `ai.graine:inapp-kmp` **0.15.7** and the Compose helpers,
+`ai.graine:inapp-kmp-compose` 0.15.6, their latest (every state the SDK's own screens read is public: Home's **Your own
+design** draws them all in the app), with GraineInApp 0.15.7 on iOS — the iOS SDK the multiplatform SDK 0.15.7 builds on
+(on Android, the Android SDK 0.15.7).
 
 **You need** a Mac with Xcode 16 or newer and an iOS simulator, JDK 17 (`/usr/libexec/java_home -v 17` finds it),
 the Android SDK with platform 36 (Android Studio puts it in `~/Library/Android/sdk`), and an emulator (Android
@@ -220,8 +221,8 @@ In `kmp/local.properties` set `sdk.dir`, `graine.publishableKey` (and `graine.he
 and `graine.applicationId` (the commands below use the default, `com.example.grainedemo.kmp`). In
 `kmp/iosApp/Config.xcconfig` set the same keys, `PRODUCT_BUNDLE_IDENTIFIER`, and `DEVELOPMENT_TEAM` for an iPhone.
 
-**Optional: the SDK from its sources** (the app normally takes 0.15.6 from Maven Central, with the Android SDK under
-it at 0.15.6, and GraineInApp 0.15.6 from Swift Package Manager; to try a version not published there, this is how it builds) — the
+**Optional: the SDK from its sources** (the app normally takes 0.15.7 from Maven Central, with the Android SDK under
+it at 0.15.7, and GraineInApp 0.15.7 from Swift Package Manager; to try a version not published there, this is how it builds) — the
 multiplatform SDK with the Android SDK its Android side builds on (`kmp` and `android` side by side), and the iOS SDK
 with its WebRTC module (`ios` and `ios-rtc` side by side):
 
@@ -233,8 +234,8 @@ GRAINE_IOS_SDK_PATH=/path/to/sdk/ios kmp/iosApp/use-local-sdk.sh    # writes kmp
 The tagged public repositories work for the Kotlin side, cloned beside this repository:
 
 ```sh
-git clone --branch 0.15.6 https://github.com/GraineAI/inapp-kmp ../graine-sdk/kmp
-git clone --branch 0.15.6 https://github.com/GraineAI/inapp-android ../graine-sdk/android   # the Android SDK KMP 0.15.6 builds on
+git clone --branch 0.15.7 https://github.com/GraineAI/inapp-kmp ../graine-sdk/kmp
+git clone --branch 0.15.7 https://github.com/GraineAI/inapp-android ../graine-sdk/android   # the Android SDK KMP 0.15.7 builds on
 echo "graine.kmpSdkDir=../../graine-sdk/kmp" >> kmp/local.properties
 ```
 

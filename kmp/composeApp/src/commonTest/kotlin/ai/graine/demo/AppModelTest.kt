@@ -96,7 +96,8 @@ class AppModelTest {
         m.signIn(TestPack.pack.users[0], memory = false)
         advanceUntilIdle()
         // The id rides under the pack's field and under user_id, so either "Who is the user?" choice recognises the user.
-        assertEquals(mapOf("plan" to "Diabetes care", "name" to "Riya Sharma", "patient_id" to "P-1", "user_id" to "P-1") to false, fake.identified.single())
+        val riya = mapOf("plan" to "Diabetes care", "name" to "Riya Sharma", "patient_id" to "P-1", "user_id" to "P-1")
+        assertEquals(listOf(null to null, riya to false), fake.identified, "nobody at launch, then Riya, once")
         assertEquals(listOf("P-1"), fake.signedInIds, "signed in by the user's id: the value the identity token proves")
         assertEquals(listOf("metformin", "atorvastatin", "vitamin-d3"), m.items!!.rows.map { it.id }, "only this user's rows")
         assertEquals("home", fake.lastScreen?.screen)
@@ -105,6 +106,21 @@ class AppModelTest {
         assertEquals(null to null, fake.identified.last())
         assertNull(m.user)
         assertEquals("sign_in", fake.lastScreen?.screen)
+    }
+
+    @Test
+    fun everyLaunchSaysWhoIsSignedInOrThatNobodyIs() = runTest {
+        val store = MemoryStore()
+        val (m, first) = model(store = store)
+        assertEquals(listOf<Pair<Map<String, String>?, Boolean?>>(null to null), first.identified, "nobody has signed in yet")
+        m.signIn(TestPack.pack.users[0], memory = true)
+        val (_, again) = model(store = store)
+        assertEquals("P-1", again.identified.single().first?.get("user_id"), "closed and opened: the same person, at once")
+        assertEquals(true, again.identified.single().second, "with their memory choice")
+        m.signOut()
+        val (after, last) = model(store = store)
+        assertNull(after.user)
+        assertEquals(listOf<Pair<Map<String, String>?, Boolean?>>(null to null), last.identified, "signed out: said again at the next launch")
     }
 
     @Test

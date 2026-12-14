@@ -17,13 +17,12 @@ settings:
 packages:
   GraineInApp:
     url: https://github.com/GraineAI/inapp-ios
-    # 0.15.2: the face's state reaches Kotlin Multiplatform for the whole session (the shared code calls this SDK through
-    # its Objective-C facade; from 0.14.0: chat.shown, booking slots and reasons, the calls' connection report).
-    from: 0.15.2
+    # The iOS SDK inapp-kmp builds on: the same version (the shared code calls it through its Objective-C facade).
+    from: 0.15.7
   # WebRTC calls: the module beside the SDK, always the same version.
   GraineInAppRTC:
     url: https://github.com/GraineAI/inapp-ios-rtc
-    from: 0.15.2
+    from: 0.15.7
 targets:
   GraineDemoKMP:
     type: application

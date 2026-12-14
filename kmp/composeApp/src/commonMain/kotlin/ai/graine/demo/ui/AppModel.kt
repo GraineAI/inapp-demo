@@ -1089,7 +1089,7 @@ class AppModel(
     }
 
     private fun restoreSignIn() {
-        val saved = store.getString(SIGNED_IN_KEY)?.split('\n') ?: return
+        val saved = store.getString(SIGNED_IN_KEY)?.split('\n').orEmpty()
         val current = pack
         val who = if (saved.size == 3 && current != null && saved[0] == current.id) {
             current.users.firstOrNull { it.id == saved[1] }
@@ -1098,6 +1098,9 @@ class AppModel(
         }
         if (who == null) {
             store.putString(SIGNED_IN_KEY, null)
+            // Nobody is signed in: say that too, at every launch. A sign-out the phone could not send when the person
+            // left is finished here, so it stops ringing for them.
+            graine.signOut()
             return
         }
         signIn(who, memory = saved[2] == "1")

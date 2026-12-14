@@ -125,6 +125,15 @@ class AppModelTest {
         assertEquals("Memory: on" to true, model.memoryStatus)
     }
 
+    @Test fun aLaunchWithNobodySignedInSaysSo() {
+        assertEquals("nobody has signed in yet", listOf<Pair<Map<String, String>?, Boolean?>>(null to null), fake.identified)
+        model.signIn(riya, true)
+        model.signOut()
+        fake.identified.clear()
+        assertNull(make().user)
+        assertEquals("signed out: said again at the next launch", listOf<Pair<Map<String, String>?, Boolean?>>(null to null), fake.identified)
+    }
+
     @Test fun signingOutOrSwitchingUseCaseForgetsTheSavedUser() {
         model.signIn(riya, false)
         model.signOut()
@@ -306,7 +315,7 @@ class AppModelTest {
         model.activity = Activity()
         assertTrue(model.isAvailable(DemoAgent.HELP))
         // Identified once; the SDK shares it with both agents.
-        assertEquals(1, fake.identified.size)
+        assertEquals(1, fake.identified.count { it.first != null })
         assertNotNull(fake.actions[DemoAgent.HELP]?.get("open_screen"))
 
         model.talk(DemoAgent.HELP)
