@@ -51,6 +51,12 @@ SDK 0.15.8, with `ai.graine:inapp-android-rtc` 0.15.8 for WebRTC calls), and on 
 GraineInAppRTC 0.15.8, from Swift Package Manager (`iosApp/iosApp.xcodeproj`). They are published, so nothing is set:
 build and run as below.
 
+**Every file of the SDK is checked.** `gradle/verification-metadata.xml` and `gradle/verification-keyring.keys` make Gradle check
+Graine's signature on every file it gets from maven.graine.ai, for Android and for iOS: the build stops at a file that Graine did not
+sign. [How your own app gets the two files](https://www.graine.ai/docs/in-app/maven#add-it-to-your-build). The iOS SDK comes from GitHub as source, and
+the project's `Package.resolved` names its exact commits. Build the app you release with
+`xcodebuild -onlyUsePackageVersionsFromResolvedFile`, and it takes those and nothing else ([why](https://www.graine.ai/docs/in-app/maven#the-iphone-part)).
+
 **Your own app.** The multiplatform library calls Graine's iOS SDK and does not carry it, so an iOS app built
 with it links GraineInApp itself, at the version the library builds on (0.15.8 for 0.15.8): add `https://github.com/GraineAI/inapp-ios` (and
 `https://github.com/GraineAI/inapp-ios-rtc` for WebRTC calls) with Swift Package Manager to the **app target**, or

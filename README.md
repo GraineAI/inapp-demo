@@ -218,6 +218,10 @@ release.
 | React Native | `@graineai/inapp-react-native` ^0.44.1, `@graineai/inapp-react-native-calls` ^0.5.1 | npm |
 | Website | the loader, `https://www.graine.ai/embed/v1.js` | — |
 
+In the Android and Kotlin Multiplatform apps, Gradle checks Graine's signature on every file it gets from maven.graine.ai
+(`gradle/verification-metadata.xml` and `gradle/verification-keyring.keys`), and the build stops at a file that Graine did not
+sign. [How your own app gets the two files](https://www.graine.ai/docs/in-app/maven#add-it-to-your-build).
+
 To build against the SDK's sources instead (for example a fix that is not released yet), Flutter and React Native
 switch with one script, from the repository root:
 

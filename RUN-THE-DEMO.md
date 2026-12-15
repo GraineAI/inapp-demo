@@ -330,7 +330,8 @@ scheduling**, **Memory → People** and **Call History**.
 3. **`Could not find ai.graine:inapp-android:0.15.8`** (or `inapp-android-rtc`, `inapp-kmp`, `inapp-kmp-compose`) — the
    SDK comes from [maven.graine.ai](https://maven.graine.ai). When Gradle lists that address among the places it
    searched, your network does not let the build through: allow `maven.graine.ai` over HTTPS, or add it to your mirror
-   ([how](https://www.graine.ai/docs/in-app/maven#behind-a-mirror-or-a-firewall)). To build against SDK sources, set
+   ([how](https://www.graine.ai/docs/in-app/maven#behind-a-mirror-or-a-firewall)). When it says `Dependency verification failed`,
+   a file is not the one Graine signed: [what to do](https://www.graine.ai/docs/in-app/maven#when-a-build-says-no). To build against SDK sources, set
    `graine.sdkDir` / `graine.kmpSdkDir` (section 3, 4). For Kotlin Multiplatform
    the Android SDK must be in the folder `android` beside the multiplatform one (`../graine-sdk/android`); in
    Xcode, the Gradle phase also needs JDK 17+ as `java`.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gradle checks the signature of every file of Graine's SDKs and of the WebRTC engine. Your other libraries stay as they are. -->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>true</verify-signatures>
+      <key-servers enabled="false"/>
+      <trusted-artifacts>
+         <trust group="^(?!(ai\.graine|io\.github\.webrtc-sdk)$).*" regex="true"/>
+      </trusted-artifacts>
+      <trusted-keys>
+         <trusted-key id="d46f305db4e4c9ae81c138d5bed7656186111d65" group="^(ai\.graine|io\.github\.webrtc-sdk)$" regex="true"/>
+         <trusted-key id="e65bd4351d0ff0ef9c0c15ff3ccbd94f6fc0f446" group="io.github.webrtc-sdk"/>
+      </trusted-keys>
+   </configuration>
+</verification-metadata>
