@@ -24,16 +24,16 @@ screen). All people and records are fictional.
 
 The packs are bundled from `../usecases/*.json` at build time (task `bundleUseCases`); edit them there.
 
-**The app depends on `ai.graine:inapp-android:0.15.8` and its WebRTC module, `ai.graine:inapp-android-rtc:0.15.8`**,
+**The app depends on `ai.graine:inapp-android:0.15.9` and its WebRTC module, `ai.graine:inapp-android-rtc:0.15.9`**,
 from Graine's own Maven repository, [maven.graine.ai](https://maven.graine.ai) (one block in `settings.gradle.kts`, which brings the WebRTC engine from there too).
 `gradle/verification-metadata.xml` and `gradle/verification-keyring.keys` make Gradle check Graine's signature on every one of these files: the
 build stops at a file that Graine did not sign. [How your own app gets the two files](https://www.graine.ai/docs/in-app/maven#add-it-to-your-build).
 
 To build against the SDK's sources instead — the public repository `https://github.com/GraineAI/inapp-android`, tag
-`0.15.8` (or any checkout of the SDK's sources) — clone it beside this repository:
+`0.15.9` (or any checkout of the SDK's sources) — clone it beside this repository:
 
 ```sh
-git clone --branch 0.15.8 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
+git clone --branch 0.15.9 https://github.com/GraineAI/inapp-android ../inapp-android   # from the repository root
 ```
 
 and in `local.properties`:
