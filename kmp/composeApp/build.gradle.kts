@@ -130,8 +130,8 @@ kotlin {
                 // from 0.15.0 the agent's face — Show the agent's face — with iOS 0.15.0).
                 // Both from Graine's own Maven repository, maven.graine.ai, always at the same version. The local-SDK switch in
                 // settings.gradle.kts builds them from the SDK's sources instead.
-                implementation("ai.graine:inapp-kmp:0.15.9")
-                implementation("ai.graine:inapp-kmp-compose:0.15.9")
+                implementation("ai.graine:inapp-kmp:0.15.10")
+                implementation("ai.graine:inapp-kmp-compose:0.15.10")
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.material3)
@@ -143,8 +143,8 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
         }
         androidMain.dependencies {
-            // WebRTC calls on Android: the module beside the Android SDK, at the version inapp-kmp builds on (0.15.9 for KMP 0.15.9).
-            implementation("ai.graine:inapp-android-rtc:0.15.9")
+            // WebRTC calls on Android: the module beside the Android SDK, at the version inapp-kmp builds on (0.15.10 for KMP 0.15.10).
+            implementation("ai.graine:inapp-android-rtc:0.15.10")
             implementation("androidx.activity:activity-compose:1.9.3")
             // The Journey's reminders (notifications) and "Download my data" (FileProvider).
             implementation("androidx.core:core-ktx:1.13.1")

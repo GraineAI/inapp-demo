@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/GraineAI/inapp-ios",
       "state" : {
-        "revision" : "6aec5e0b6ebd998f7c86fa5afb52868d7e8eb70f",
-        "version" : "0.15.9"
+        "revision" : "a4a5d85f30c395344a8943fcc4c5eb51e9e92574",
+        "version" : "0.15.10"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/GraineAI/inapp-ios-rtc",
       "state" : {
-        "revision" : "7298e7a993034bf9f53a295fac29b3f7f2366988",
-        "version" : "0.15.9"
+        "revision" : "976d5b19e77e2ed7595dbe772cf683f9601f378e",
+        "version" : "0.15.10"
       }
     },
     {
