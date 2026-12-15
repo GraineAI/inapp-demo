@@ -426,5 +426,16 @@ class OwnDesignTest {
         assertTrue(OwnText.voiceLive(GraineVoiceInfo(connected = true, status = GraineVoiceStatus.SPEAKING)))
         assertEquals(GraineVoiceStatus.ENDED, OwnText.voiceWord(GraineVoiceInfo(status = GraineVoiceStatus.ENDED)))
     }
+
+    @Test
+    fun anAgentThatCouldNotLoadOffersStartAgain() {
+        // Opened with no network: the SDK keeps the call that was asked for (`connecting`) and says FAILED, with the reason.
+        // The panel has to offer Start, which loads the agent again and places that call, not End.
+        val notLoaded = GraineVoiceInfo(connecting = true, status = GraineVoiceStatus.FAILED, error = "The assistant could not load.")
+        assertFalse(OwnText.voiceLive(notLoaded))
+        assertEquals(GraineVoiceStatus.FAILED, OwnText.voiceWord(notLoaded))
+        // A live conversation is live whatever else is said about it.
+        assertTrue(OwnText.voiceLive(GraineVoiceInfo(connected = true, status = GraineVoiceStatus.FAILED)))
+    }
 }
 

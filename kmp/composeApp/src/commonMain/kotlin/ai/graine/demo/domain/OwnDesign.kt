@@ -66,9 +66,12 @@ object OwnText {
 
     /**
      * A voice conversation is under way, or on its way: End and Mute apply, Start does not — decided by what the
-     * conversation does (`connected`, `connecting`), so Start is there whenever nothing is under way.
+     * conversation does (`connected`, `connecting`), so Start is there whenever nothing is under way. An agent that could
+     * not load (the app was opened with no network) is not on its way either: the SDK keeps the call that was asked for,
+     * and says FAILED. Start loads the agent again and places that call.
      */
-    fun voiceLive(info: GraineVoiceInfo): Boolean = info.connected || info.connecting
+    fun voiceLive(info: GraineVoiceInfo): Boolean =
+        info.connected || (info.connecting && info.status != GraineVoiceStatus.FAILED)
 
     /** The word to show: [voiceLive]'s rule, so "Connecting…" only while a conversation is really on its way. */
     fun voiceWord(info: GraineVoiceInfo): GraineVoiceStatus =
