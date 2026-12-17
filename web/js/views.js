@@ -138,7 +138,7 @@ function bookingCard(ctx, spec) {
       "A browser cannot receive calls. With no phone signed in, the call ends as “No device”.")),
     h("div", { class: "actions-row" },
       button(spec.bookLabel || "Book a call", {
-        variant: "primary", iconName: "phone", id: "book-open", disabled: !!spec.gap,
+        variant: "primary", iconName: "phone", id: "book-open", "data-graine-target": "book-call", disabled: !!spec.gap,
         "aria-describedby": off && !spec.gap ? "book-unavailable" : null, onClick: ctx.on.book,
       })),
     spec.gap ? issue(spec.gap) : bookable ? null : h("p", { class: "help", id: "book-unavailable" }, L.BOOKING_UNAVAILABLE));
@@ -181,7 +181,7 @@ function pastSessionRow(ctx, agent, s) {
     h("div", { class: "list-main" },
       h("p", { class: "list-title" }, when),
       h("p", { class: "list-sub" }, L.sessionSummary(s)),
-      s.preview ? h("p", { class: "session-preview" }, `“${s.preview}”`) : null,
+      s.preview ? h("p", { class: "session-preview", "data-graine-private": true }, `“${s.preview}”`) : null,
       button(`${L.shortId(s.id)} Copy`, {
         variant: "link", class: "btn btn-link session-id", onClick: () => ctx.on.copySessionId(s.id),
         "aria-label": `Copy the session id of ${when}`,
@@ -236,7 +236,7 @@ function transcriptCard(ctx, agent, name) {
     h("h2", { class: "card-title" }, L.formatWhen(t.startedAt, ctx.now)),
     h("p", { class: "help" }, L.transcriptSummary(t)),
     t.turns.length
-      ? h("ol", { class: "transcript" }, t.turns.map((line) => {
+      ? h("ol", { class: "transcript", "data-graine-private": true }, t.turns.map((line) => {
         const mine = L.isCustomerTurn(line);
         return h("li", { class: `transcript-line${mine ? " is-mine" : ""}` },
           h("p", { class: "bubble" }, line.text),
@@ -275,7 +275,7 @@ export function signInView(ctx) {
   const noun = pack.userNoun;
 
   const picker = h("select", {
-    id: "pack-picker", class: "select",
+    id: "pack-picker", class: "select", "data-graine-target": "use-case",
     onChange: (e) => ctx.on.switchPack(e.target.value),
   }, packs.map((p) => {
     const option = h("option", { value: p.id }, `${p.appTitle} — ${p.agentName}, ${p.agentRole}`);
@@ -316,7 +316,7 @@ export function signInView(ctx) {
       })),
     h("div", { class: "actions-row" },
       button(chosen ? `Continue as ${L.firstName(chosen.name)}` : "Continue", {
-        variant: "primary", id: "signin-continue", disabled: !chosen, onClick: () => ctx.on.signIn(),
+        variant: "primary", id: "signin-continue", "data-graine-target": "continue", disabled: !chosen, onClick: () => ctx.on.signIn(),
       })),
     h("p", { class: "fine" }, "Demo sign-in, no password. All people and data in this demo are fictional."));
 }
@@ -371,7 +371,7 @@ export function homeView(ctx) {
       h("p", { class: "muted", id: "face-note" },
         `When ${pack.agentName} has a face (Avatar, in the dashboard), a voice call shows it in the panel, speaking with ${pack.agentName}'s voice.`),
       h("div", { class: "actions-row" },
-        button(`Talk to ${pack.agentName}`, { variant: "primary", iconName: "voice", id: "talk", onClick: ctx.on.talk }),
+        button(`Talk to ${pack.agentName}`, { variant: "primary", iconName: "voice", id: "talk", "data-graine-target": "talk", onClick: ctx.on.talk }),
         button("Chat", { iconName: "chat", onClick: () => ctx.on.go("chat") }))),
     hasCallsCard ? null : card("Next call",
       next ? h("p", null, L.formatWhen(next.at, ctx.now)) : h("p", { class: "muted" }, "No call booked.")),
@@ -539,7 +539,7 @@ function memoryList(ctx) {
       : `Nothing yet. Tell ${pack.agentName} something in a conversation${example ? ` — for example, “${example.tell}”` : ""} ` +
         `— and ${pack.agentName} will remember it next time.`);
   }
-  return h("ul", { class: "list", id: "memory-list" }, memories.list.map((m) => {
+  return h("ul", { class: "list", id: "memory-list", "data-graine-private": true }, memories.list.map((m) => {
     const when = m.updatedAt || m.createdAt;
     return h("li", { class: "list-row" },
       h("div", { class: "list-main" },
@@ -564,7 +564,7 @@ function eraseButton(ctx) {
   const { pack } = ctx;
   return button(ctx.busy.erase ? "Erasing…" : `Erase everything ${pack.agentName} remembers`, {
     variant: "danger", id: "erase-memory", disabled: ctx.busy.erase || !!assistantGap(ctx, "forgetMemory"),
-    onClick: ctx.on.erase,
+    onClick: ctx.on.erase, "data-visitor-only": true,
   });
 }
 
@@ -605,9 +605,40 @@ export function assistantWords(state) {
   return STATE_WORDS[state] || state;
 }
 
+/**
+ * When and how the agent should call this person, kept in this browser: a short form the page guide
+ * (when the agent has it on) can fill in one go while the visitor watches — choose, type, press.
+ */
+function preferencesCard(ctx) {
+  const { pack, prefs } = ctx;
+  const time = h("select", {
+    id: "pref-time", class: "select", "data-graine-target": "best-time",
+    onChange: (e) => ctx.on.setPref("time", e.target.value),
+  }, L.CALL_TIMES.map(([value, label]) => {
+    const o = h("option", { value }, label);
+    o.selected = value === prefs.draft.time;
+    return o;
+  }));
+  return card("Preferences",
+    h("div", { class: "field" },
+      h("label", { for: "pref-time", class: "field-label" }, "Best time to call"),
+      time),
+    h("div", { class: "field" },
+      h("label", { for: "pref-name", class: "field-label" }, `What should ${pack.agentName} call you?`),
+      h("input", {
+        id: "pref-name", class: "input", type: "text", maxlength: L.PREF_NAME_MAX, autocomplete: "nickname",
+        "data-graine-target": "call-me", value: prefs.draft.name,
+        onInput: (e) => ctx.on.setPref("name", e.target.value),
+      })),
+    h("div", { class: "actions-row" },
+      button("Save preferences", { variant: "primary", id: "pref-save", "data-graine-target": "save-preferences", onClick: ctx.on.savePrefs })),
+    h("p", { class: "help", id: "pref-status", role: "status" }, prefs.saved ? "Saved." : ""),
+    h("p", { class: "help" }, "Kept in this browser only."));
+}
+
 export function profileView(ctx) {
   const { pack, user, assistant, theme } = ctx;
-  const themeSelect = h("select", { id: "theme-select", class: "select", onChange: (e) => ctx.on.setTheme(e.target.value) },
+  const themeSelect = h("select", { id: "theme-select", class: "select", "data-graine-target": "theme", onChange: (e) => ctx.on.setTheme(e.target.value) },
     [["system", "Match this device"], ["light", "Light"], ["dark", "Dark"]].map(([v, label]) => {
       const o = h("option", { value: v }, label);
       o.selected = v === theme;
@@ -620,6 +651,7 @@ export function profileView(ctx) {
         row("Name", user.name),
         row(pack.identifierLabel, user.id, true),
         Object.entries(user.traits || {}).map(([k, v]) => row(L.humanize(k), v)))),
+    preferencesCard(ctx),
     h("section", { class: "card" },
       h("h2", { class: "card-title" }, "Memory"),
       memorySwitch(ctx, "profile-memory-switch"),
@@ -639,7 +671,7 @@ export function profileView(ctx) {
       h("label", { for: "theme-select", class: "field-label" }, "Theme"),
       themeSelect),
     h("div", { class: "actions-row" },
-      button("Sign out", { variant: "danger", id: "sign-out", onClick: ctx.on.signOut })));
+      button("Sign out", { variant: "danger", id: "sign-out", "data-visitor-only": true, onClick: ctx.on.signOut })));
 }
 
 // ── Nothing to show ─────────────────────────────────────────────────────────

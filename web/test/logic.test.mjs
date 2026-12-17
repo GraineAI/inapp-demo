@@ -357,3 +357,12 @@ test("past sessions: a refresh replaces what was loaded; more appends, an id alr
   kept = L.pastSessionsAfter(kept, [s("a4")], { more: false });
   assert.deepEqual(kept.map((x) => x.id), ["a4"]);
 });
+
+test("preferences: a known time or the first, a name of at most 40 characters, kept as typed", () => {
+  assert.deepEqual(L.cleanPrefs(null), { time: "any", name: "" });
+  assert.deepEqual(L.cleanPrefs("evening"), { time: "any", name: "" });
+  assert.deepEqual(L.cleanPrefs({ time: "evening", name: "Asha " }), { time: "evening", name: "Asha " });
+  assert.deepEqual(L.cleanPrefs({ time: "midnight", name: 7 }), { time: "any", name: "" });
+  assert.equal(L.cleanPrefs({ name: "x".repeat(60) }).name.length, L.PREF_NAME_MAX);
+  assert.deepEqual(L.CALL_TIMES.map(([value]) => value), ["any", "morning", "afternoon", "evening"]);
+});

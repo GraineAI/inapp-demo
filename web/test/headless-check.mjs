@@ -499,6 +499,7 @@ async function sdkTypes(page, origin) {
   const mctx = await page.eval(`__graineFake.screens.at(-1)`);
   check(js(mctx.fields.map((f) => [f.name, f.value])) === js([["memory", "on"], ["remembered", "2"]]) && !js(mctx).includes("metformin"),
     "the memory screen context counts, never quotes", js(mctx));
+  check(await page.eval(`!!__t.$("#memory-list[data-graine-private]")`), "what the agent remembers is private to the page guide too");
   await page.eval(`__t.click("#memory-switch")`);
   await page.waitFor(`__graineFake.log.some((c) => c[0] === "setMemory" && c[1] === false)`, "setMemory(false)");
   await page.eval(`__t.click("#erase-memory")`);
@@ -511,6 +512,21 @@ async function sdkTypes(page, origin) {
   // Profile, sign out, another person: memories never cross.
   await go(page, "profile", "Profile");
   check(/6f1d2c3b-4a59-4e7f-9a1b-0c2d3e4f5a6b/.test(await page.eval(`__t.text(".facts")+" "+document.body.textContent`)), "Profile shows the install id");
+  // Preferences, as the page guide fills them in one go: choose, type a letter at a time, press.
+  await page.eval(`(() => {
+    const time = __t.$("#pref-time"); time.value = "evening"; time.dispatchEvent(new Event("change", { bubbles: true }));
+    const name = __t.$("#pref-name");
+    for (const c of "Riya") { name.value += c; name.dispatchEvent(new Event("input", { bubbles: true })); }
+    return __t.click("#pref-save");
+  })()`);
+  check(await page.eval(`__t.text("#pref-status") === "Saved." && __t.toast() === "Preferences saved."`), "Preferences save, and the page says so");
+  check(js(await page.eval(`Object.values(JSON.parse(localStorage.getItem("graine-demo.preferences") || "{}"))`)) === js([{ time: "evening", name: "Riya" }]),
+    "Preferences are kept in this browser, for this person");
+  check(await page.eval(`(() => {
+    const name = __t.$("#pref-name"); name.value += "!"; name.dispatchEvent(new Event("input", { bubbles: true }));
+    return __t.text("#pref-status") === "" && __t.$("#pref-name") === name && __t.$("#pref-time").value === "evening";
+  })()`), "typing again clears Saved. without redrawing the form");
+  check(await page.eval(`!!__t.$("#sign-out[data-visitor-only]") && !!__t.$("#erase-memory[data-visitor-only]")`), "Sign out and Erase are the visitor's own");
   await page.shot("sdk-profile");
   await page.eval(`__t.click("#sign-out")`);
   await page.waitFor(`__t.h1() === "Sign in"`, "sign-in after signing out");

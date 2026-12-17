@@ -379,7 +379,7 @@ main:focus, h1[tabindex="-1"]:focus { outline: none; }
 
 .field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 
-.select {
+.select, .input {
   width: 100%;
   min-height: 42px;
   padding: 8px 12px;
@@ -389,7 +389,8 @@ main:focus, h1[tabindex="-1"]:focus { outline: none; }
   color: var(--text);
   font: inherit;
 }
-.select:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.select:focus, .input:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.field + .field { margin-top: 14px; }
 
 .switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .switch-text { min-width: 0; }

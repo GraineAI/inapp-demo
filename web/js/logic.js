@@ -16,6 +16,25 @@ export const SCREENS = ["home", "chat", "items", "calls", "memory", "profile"];
  * top-level agentName / agentRole / starters (an older pack has no `agents`); `help` is null when
  * the pack has none.
  */
+/** The times a person may prefer to be called (Profile → Preferences); the first is the default. */
+export const CALL_TIMES = [
+  ["any", "Any time"],
+  ["morning", "Mornings"],
+  ["afternoon", "Afternoons"],
+  ["evening", "Evenings"],
+];
+
+/** How long the name to be called by may be. */
+export const PREF_NAME_MAX = 40;
+
+/** Preferences as the page holds them: a known time (else the first) and a name, at most PREF_NAME_MAX long. */
+export function cleanPrefs(raw) {
+  const p = raw && typeof raw === "object" ? raw : {};
+  const time = CALL_TIMES.some(([value]) => value === p.time) ? p.time : CALL_TIMES[0][0];
+  const name = typeof p.name === "string" ? p.name.slice(0, PREF_NAME_MAX) : "";
+  return { time, name };
+}
+
 export function agentInfo(pack, which) {
   const agents = pack.agents && typeof pack.agents === "object" ? pack.agents : {};
   if (which === "help") {

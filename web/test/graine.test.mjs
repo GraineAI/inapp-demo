@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  createGraine, GraineError, loaderSwitchesAgents, normaliseCall, normaliseMemory, normalisePastSession,
+  createGraine, GraineError, guideMay, loaderSwitchesAgents, normaliseCall, normaliseMemory, normalisePastSession,
   normalisePastSessionsPage, normaliseSessionTranscript, normaliseStatus, toGraineError, versionAtLeast,
 } from "../graine.js";
 
@@ -550,4 +550,36 @@ test("past sessions: not on a page without the agent, nor with a loader that doe
   const old = setup((win) => releasedLoader(win), { fetch: async () => { throw new Error("must not be asked"); } });
   await old.g.start(CONFIG);
   await assert.rejects(old.g.pastSessionsOf("main", "M-001"), (e) => e.code === "unsupported" && /past sessions cannot be read/.test(e.message));
+});
+
+test("the page guide may point at anything, but never presses what only the visitor may do", () => {
+  const inside = { closest: (sel) => (sel === "[data-visitor-only]" ? {} : null) };
+  const outside = { closest: () => null };
+  for (const name of ["page_click", "page_fill", "page_select"]) {
+    assert.equal(guideMay({ name, element: inside }), false, name);
+    assert.equal(guideMay({ name, element: outside }), true, name);
+  }
+  for (const name of ["page_point", "page_highlight", "page_scroll", "page_read"]) assert.equal(guideMay({ name, element: inside }), true, name);
+  assert.equal(guideMay({ name: "page_navigate", element: null, arguments: { to: "/web/" } }), true);
+  assert.equal(guideMay({ name: "page_click", element: null }), true);
+  assert.equal(guideMay(null), true);
+});
+
+test("a loader with the page guide is given the page's rule once, before load(); one without is left alone", async () => {
+  const t = setup((win) => {
+    const l = extendedLoader(win);
+    l.api.version = "1.8.0";
+    l.api.pageGuide = { beforeAction(fn) { l.calls.push(["pageGuide.beforeAction", fn]); } };
+    return l;
+  });
+  await t.g.start(CONFIG);
+  const handed = t.loader.calls.filter((c) => c[0] === "pageGuide.beforeAction");
+  assert.equal(handed.length, 1);
+  assert.equal(handed[0][1], guideMay);
+  const names = t.loader.calls.map((c) => c[0]);
+  assert.ok(names.indexOf("pageGuide.beforeAction") < names.indexOf("load"));
+
+  const old = setup((win) => releasedLoader(win));
+  await old.g.start(CONFIG);
+  assert.deepEqual(old.loader.calls.map((c) => c[0]), ["load"]);
 });

@@ -17,6 +17,7 @@ const KEYS = {
   session: "graine-demo.session",
   consent: "graine-demo.memory-consent",
   theme: "graine-demo.theme",
+  prefs: "graine-demo.preferences",
 };
 
 const ROUTES = ["home", "chat", "items", "calls", "memory", "profile", "help"];
@@ -51,6 +52,8 @@ const state = {
   signIn: { userId: null, memory: true },
   busy: { memory: false, erase: false, cancel: null },
   theme: "system",
+  /** Profile → Preferences: whose they are (use case and person), the form as it stands, and whether it was just saved. */
+  prefs: { owner: "", draft: L.cleanPrefs(null), saved: false },
   /** Settles once the current identify() has been handed over (never rejects). */
   identifying: Promise.resolve(),
   /** Settles once a switch between agents is under way (never rejects): lists wait for it. */
@@ -197,6 +200,7 @@ function viewContext() {
     signIn: state.signIn,
     busy: state.busy,
     theme: state.theme,
+    prefs: prefsNow(),
     now: new Date(),
     // Whether the visitor can book with the agent on the page (false until it has started): only the
     // booking screens ask, and only once the page shows the agent that screen books with.
@@ -217,6 +221,15 @@ function viewContext() {
     },
     on: handlers,
   };
+}
+
+/** The signed-in person's preferences, read from this browser when the person (or the use case) changes. */
+function prefsNow() {
+  const owner = state.user ? `${state.pack.id}:${state.user.id}` : "";
+  if (state.prefs.owner !== owner) {
+    state.prefs = { owner, draft: L.cleanPrefs((store.getJSON(KEYS.prefs) || {})[owner]), saved: false };
+  }
+  return state.prefs;
 }
 
 function buildView() {
@@ -535,6 +548,33 @@ const handlers = {
   signIn,
   signOut,
   setTheme,
+
+  /**
+   * A field of Preferences changed: kept as typed, and "Saved." goes. No new render: the field shows
+   * the value already, and redrawing the form would pull it from under the person (or the page
+   * guide, which may be filling the next field of the same request).
+   */
+  setPref(key, value) {
+    const prefs = prefsNow();
+    prefs.draft = L.cleanPrefs({ ...prefs.draft, [key]: value });
+    if (prefs.saved) {
+      prefs.saved = false;
+      const line = document.getElementById("pref-status");
+      if (line) line.textContent = "";
+    }
+  },
+
+  savePrefs() {
+    const prefs = prefsNow();
+    if (!prefs.owner) return;
+    prefs.draft = L.cleanPrefs({ ...prefs.draft, name: prefs.draft.name.trim() });
+    const all = store.getJSON(KEYS.prefs) || {};
+    all[prefs.owner] = prefs.draft;
+    store.setJSON(KEYS.prefs, all);
+    prefs.saved = true;
+    render();
+    toast("Preferences saved.");
+  },
 
   async talk() {
     try {

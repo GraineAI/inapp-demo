@@ -83,7 +83,7 @@ export default { agentId: "offline", publishableKey: "pk_test_offline", loaderUr
 | The list (Medicines · Cards · Orders) | The visitor's rows with status chips and buttons; the assistant can open a screen, open a row or set a row's status | `defineAction(name, handler)` for every pack action, `setScreen(context)` |
 | Scheduled calls (Check-in calls · Callbacks · Delivery calls) | The pack's booking button (`call.bookLabel`, e.g. "Schedule a consultation call") opens the widget's own booking sheet — the day, the time, the visitor's time zone and an optional note, in the agent's design — its "What's it about?" starting with the pack's first reason. The button is on while the loader says this visitor can book; otherwise it stays, disabled, with "Booking needs, in Graine UI: users may book (Calls & scheduling) and Who is the user? set to this pack's ID." After a booking the list is read again. Status chips; cancel with a confirmation. The call rings the **phone app**, never the browser | `bookingAvailable`, `openBooking({ reason })`, `scheduledCalls()`, `cancelScheduledCall(id)` |
 | Memory | What the assistant remembers about this person (newest first), the consent switch, erase everything with a confirmation, and the pack's try-it script (with the minute to wait, and what is never kept) | `memories()`, `setMemory(enabled)`, `forgetMemory()` |
-| Profile | The person's details, memory, this browser's install ID and loader version, theme, sign out | `identify(null)` |
+| Profile | The person's details, **Preferences** (the best time to call and what to be called, kept in this browser: the form the page guide fills in one go), memory, this browser's install ID and loader version, theme, sign out | `identify(null)` |
 | Help | The **second agent**: while Help is open the page's assistant is the help agent — its voice, chat and suggestions, booking with its own button and reason in its own booking sheet, and its own **Past sessions**; every other section puts the main agent back. The same person stays signed in. Without a help agent in `config.js` it says how to add one | `load()` again with the other agent, which switches the page's assistant |
 
 **Scheduled calls lists both agents' calls**, each with its agent's name. The website loader holds one
@@ -104,6 +104,38 @@ Every screen reports what is on it with `setScreen` (the same fields on every pl
 The assistant's actions answer in the pack's words, for example `mark_done {item: "metformin"}` →
 "Metformin 500 mg: Taken today." and `open_screen {screen: "settings"}` → "There is no screen called
 "settings". Screens: home, chat, medicines, calls, memory, profile."
+
+## The page guide
+
+With the agent's **Page guide** on (website loader 1.8.0), the agent also sees this page and works it
+with its own cursor: it opens screens through the page's own links, chooses, types where the visitor
+can watch, and presses, several steps in one go.
+
+1. In the agent, **Embed & Widgets → Page guide**: switch it on, and under **What it may do** allow
+   **Click**, **Type** and **Choose**.
+2. Add one page with the address `/web/*` (or `/*` when `web/` is served on its own). The screens are
+   `#/…` parts of that one page; the guide moves between them by pressing the page's own links, so
+   nothing reloads and a voice call carries on.
+3. Save, then reload this page.
+
+The controls that matter carry a `data-graine-target` name: `use-case`, `continue`, `talk`,
+`book-call`, `best-time`, `call-me`, `save-preferences` and `theme`. Add them under the page's
+**Named elements** (or with **Pick on my site**) to tell the guide what each one is for.
+
+Try it, signed in:
+
+- "Take me to my memory": it presses the Memory link.
+- On Profile, "Set my calls to evenings, call me Riya, and save it": it chooses Evenings, types the
+  name a few letters at a time, presses **Save preferences** and sees "Saved.".
+- "Where do I erase what you remember?": it points at the button and leaves the pressing to the
+  visitor. **Erase everything** and **Sign out** carry `data-visitor-only`, and the page's own rule
+  (`graine.js` → `guideMay`, given to `pageGuide.beforeAction`) refuses a click, a typed value or a
+  choice there.
+- Press any key or click while it works: it stops after the step it is on, and asks before going on.
+
+What the agent remembers, and past sessions' first words and transcripts, are marked
+`data-graine-private`: the guide never reads them, just as the screen context never quotes them. The
+apps have no page cursor; there the agent acts through the pack's own actions.
 
 ## Notices at the top of the page
 

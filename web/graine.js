@@ -29,10 +29,23 @@
  * Loader methods used: load (again, to switch agents), open, setScreen, defineAction, identify,
  * setMemory, forgetMemory, memories, openBooking, scheduledCalls, cancelScheduledCall,
  * bookingAvailable — and, read-only when present, installId (or getInstallId), version and
- * switchesAgents.
+ * switchesAgents. When present, pageGuide.beforeAction: the page guide (an agent with it on) may
+ * point at anything, but never presses what only the visitor may do (guideMay).
  */
 
 export const DEFAULT_BASE_URL = "https://www.graine.ai";
+
+/**
+ * The page guide may point at, highlight, scroll to and read anything the page shows, but it never
+ * clicks, types or chooses inside an element marked `data-visitor-only` (erasing memory, signing out):
+ * those the visitor does themselves. The loader asks this before every action, and before each step
+ * of several.
+ */
+export function guideMay(action) {
+  if (!action || !/^page_(click|fill|select)$/.test(String(action.name))) return true;
+  const el = action.element;
+  return !(el && typeof el.closest === "function" && el.closest("[data-visitor-only]"));
+}
 
 /** What a call failed with. `code` is the route's own (`too_soon`, …) or one of this file's (below). */
 export class GraineError extends Error {
@@ -504,6 +517,8 @@ export function createGraine(env = {}) {
     }
     dismiss("not_loaded");
     setState("starting");
+    // The page's own rule for the page guide: set once, and the loader keeps it across load().
+    if (a.pageGuide && typeof a.pageGuide.beforeAction === "function") a.pageGuide.beforeAction(guideMay);
     // What the page set up while the loader was on its way: actions first, then the screen, so
     // the first snapshot the assistant gets already lists every action.
     for (const [name, handler] of waitingActions) define(a, name, handler);
