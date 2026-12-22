@@ -18,11 +18,11 @@ packages:
   GraineInApp:
     url: https://github.com/GraineAI/inapp-ios
     # The iOS SDK inapp-kmp builds on: the same version (the shared code calls it through its Objective-C facade).
-    from: 0.15.11
+    from: 0.15.12
   # WebRTC calls: the module beside the SDK, always the same version.
   GraineInAppRTC:
     url: https://github.com/GraineAI/inapp-ios-rtc
-    from: 0.15.11
+    from: 0.15.12
 targets:
   GraineDemoKMP:
     type: application

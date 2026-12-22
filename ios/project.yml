@@ -15,11 +15,11 @@ settings:
 packages:
   GraineInApp:
     url: https://github.com/GraineAI/inapp-ios
-    from: 0.15.11
+    from: 0.15.12
   # WebRTC calls: the module beside the SDK, always the same version.
   GraineInAppRTC:
     url: https://github.com/GraineAI/inapp-ios-rtc
-    from: 0.15.11
+    from: 0.15.12
 targets:
   GraineDemo:
     type: application
