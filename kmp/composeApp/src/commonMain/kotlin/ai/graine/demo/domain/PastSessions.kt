@@ -1,7 +1,7 @@
 package ai.graine.demo.domain
 
 import ai.graine.demo.security.SecurityRefusal
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 /*
  * PAST SESSIONS: the signed-in user's earlier sessions with an agent — each chat, voice conversation and call, newest

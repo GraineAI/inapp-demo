@@ -25,15 +25,15 @@ needed only to change it.
 
 **The SDK comes from Swift Package Manager**: `GraineDemo.xcodeproj` takes `GraineInApp` from
 `https://github.com/GraineAI/inapp-ios` and its WebRTC module, `GraineInAppRTC`, from
-`https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.12 (public repositories), and Xcode fetches the packages
+`https://github.com/GraineAI/inapp-ios-rtc`, both from 0.15.13 (public repositories), and Xcode fetches the packages
 on first open. (With CocoaPods, an app names the same repositories by tag; this demo uses Swift Package Manager.)
 
 **To build against SDK sources on your machine instead** (for example a fix that is not released yet), use the
 local-SDK switch:
 
 ```sh
-git clone --branch 0.15.12 https://github.com/GraineAI/inapp-ios ../../inapp-ios           # from ios/: beside this repository
-git clone --branch 0.15.12 https://github.com/GraineAI/inapp-ios-rtc ../../inapp-ios-rtc
+git clone --branch 0.15.13 https://github.com/GraineAI/inapp-ios ../../inapp-ios           # from ios/: beside this repository
+git clone --branch 0.15.13 https://github.com/GraineAI/inapp-ios-rtc ../../inapp-ios-rtc
 ./use-local-sdk.sh                                  # sources at ../../inapp-ios and ../../inapp-ios-rtc
 GRAINE_IOS_SDK_PATH=/path/to/inapp-ios ./use-local-sdk.sh    # the WebRTC module beside it, or GRAINE_IOS_RTC_SDK_PATH
 ```

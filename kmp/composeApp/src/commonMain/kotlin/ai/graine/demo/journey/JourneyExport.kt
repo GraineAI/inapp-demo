@@ -4,7 +4,7 @@ import ai.graine.inapp.kmp.GraineMemory
 import ai.graine.inapp.kmp.GraineRole
 import ai.graine.inapp.kmp.GraineSessionSummary
 import ai.graine.inapp.kmp.GraineSessionTranscript
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 /**
  * DOWNLOAD MY DATA, as one JSON file: who the user is on this app, their profile, what the first call learned, the

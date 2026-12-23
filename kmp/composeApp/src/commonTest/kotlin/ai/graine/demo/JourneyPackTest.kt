@@ -12,7 +12,7 @@ import ai.graine.demo.journey.Plan
 import ai.graine.demo.journey.PlanItem
 import ai.graine.demo.journey.ProfileRules
 import ai.graine.demo.journey.Weekday
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant

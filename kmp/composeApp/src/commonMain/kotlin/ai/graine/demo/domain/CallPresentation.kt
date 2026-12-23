@@ -6,7 +6,7 @@ import ai.graine.inapp.kmp.GraineCallStatus
 import ai.graine.inapp.kmp.GraineErrorCode
 import ai.graine.inapp.kmp.GraineException
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus

@@ -1,7 +1,7 @@
 package ai.graine.demo.journey
 
 import kotlinx.cinterop.BetaInteropApi
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains

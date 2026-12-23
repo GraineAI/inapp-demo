@@ -14,7 +14,7 @@ import ai.graine.inapp.kmp.GraineChatChannel
 import ai.graine.inapp.kmp.GraineChatRow
 import ai.graine.inapp.kmp.GraineChatSession
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus

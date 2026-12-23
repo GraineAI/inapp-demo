@@ -28,7 +28,7 @@ import ai.graine.inapp.kmp.GraineComponent
 import ai.graine.inapp.kmp.GraineMissedCall
 import ai.graine.inapp.kmp.GraineSchedulingRules
 import ai.graine.inapp.kmp.GraineVoiceStatus
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,6 +1,6 @@
 package ai.graine.demo.domain
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 

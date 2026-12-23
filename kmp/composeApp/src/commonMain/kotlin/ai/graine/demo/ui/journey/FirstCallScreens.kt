@@ -96,7 +96,7 @@ fun BookedScreen(journey: JourneyModel) {
     }
     StepScreen(
         title = b.title,
-        body = b.body.replace("{time}", at?.let { DemoFormat.time(kotlinx.datetime.Instant.fromEpochMilliseconds(it), journey.nowMs()).lowercaseFirstWord() } ?: "soon"),
+        body = b.body.replace("{time}", at?.let { DemoFormat.time(kotlin.time.Instant.fromEpochMilliseconds(it), journey.nowMs()).lowercaseFirstWord() } ?: "soon"),
         footer = {
             SecondaryButton(b.change, { journey.openPicker() }, tag = "journey_change_time")
             QuietButton(b.startNow, { journey.startFirstCall() }, tag = "journey_start_now_instead")
