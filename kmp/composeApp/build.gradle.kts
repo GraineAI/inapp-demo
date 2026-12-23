@@ -132,8 +132,8 @@ kotlin {
                 // from 0.15.0 the agent's face — Show the agent's face — with iOS 0.15.0).
                 // Both from Graine's own Maven repository, maven.graine.ai, always at the same version. The local-SDK switch in
                 // settings.gradle.kts builds them from the SDK's sources instead.
-                implementation("ai.graine:inapp-kmp:0.15.13")
-                implementation("ai.graine:inapp-kmp-compose:0.15.13")
+                implementation("ai.graine:inapp-kmp:0.16.1")
+                implementation("ai.graine:inapp-kmp-compose:0.16.1")
                 // The app's own dates and clock. Any version from 0.6 works beside the SDK; from 0.7 its times are Kotlin's, so nothing is converted.
                 // "-0.6.x-compat" keeps the 0.6 time type as well: the iPhone's date picker of Compose 1.8 (Material 3) is built on it, Compose 1.9's is not.
                 implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1-0.6.x-compat")
@@ -148,8 +148,8 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
         }
         androidMain.dependencies {
-            // WebRTC calls on Android: the module beside the Android SDK, at the version inapp-kmp builds on (0.15.13 for KMP 0.15.13).
-            implementation("ai.graine:inapp-android-rtc:0.15.13")
+            // WebRTC calls on Android: the module beside the Android SDK, at the version inapp-kmp builds on (0.16.1 for KMP 0.16.1).
+            implementation("ai.graine:inapp-android-rtc:0.16.1")
             implementation("androidx.activity:activity-compose:1.9.3")
             // The Journey's reminders (notifications) and "Download my data" (FileProvider).
             implementation("androidx.core:core-ktx:1.13.1")
