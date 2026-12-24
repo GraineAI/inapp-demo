@@ -35,4 +35,11 @@ object DemoSignIn {
     /** A fresh ID token for [userId] from the demo sign-in server, or null when it cannot be had right now. */
     suspend fun fetch(baseUrl: String, publishableKey: String, userId: String, post: suspend (url: String, json: String) -> String?): String? =
         tokenOf(post(url(baseUrl), body(publishableKey, userId)))
+
+    /**
+     * The same, from the first of [baseUrls] that signs for this agent. An agent copied to another Graine server keeps
+     * its Prove who the user is, so it still trusts the sign-in server of the place it was copied from.
+     */
+    suspend fun fetchFirst(baseUrls: List<String>, publishableKey: String, userId: String, post: suspend (url: String, json: String) -> String?): String? =
+        baseUrls.distinct().firstNotNullOfOrNull { fetch(it, publishableKey, userId, post) }
 }

@@ -479,9 +479,11 @@ class GraineService private constructor(
                 // DEMO ONLY — your sign-in hands you the user's ID token (Firebase: user.getIdToken(false)). This demo has no
                 // sign-in, so Graine's demo sign-in server signs one for the person picked (domain/DemoSignIn.kt).
                 identityTokens = { userId ->
-                    // Signed for the open pack's main agent, by its server: the user signs in to that pack, with its agents.
+                    // Signed for the open pack's main agent: the user signs in to that pack, with its agents. Its own server
+                    // signs, else Graine's, for an agent copied there that still trusts the one it was copied from.
                     val pack = AgentNames.openPack
-                    DemoSignIn.fetch(config.baseUrlFor(pack), config.keysFor(pack).publishableKey, userId) { url, json -> Platform.httpPost(url, json) }
+                    val servers = listOf(config.baseUrlFor(pack), AppConfig.DEFAULT_BASE_URL)
+                    DemoSignIn.fetchFirst(servers, config.keysFor(pack).publishableKey, userId) { url, json -> Platform.httpPost(url, json) }
                 },
                 debugBuild = debugBuild,
                 log = { Platform.log(it) },

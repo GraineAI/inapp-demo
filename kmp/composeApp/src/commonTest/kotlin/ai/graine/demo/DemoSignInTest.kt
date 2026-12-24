@@ -26,4 +26,26 @@ class DemoSignInTest {
         assertNull(DemoSignIn.fetch("https://www.graine.ai", "pk", "u") { _, _ -> """{"error":"not set up","code":"not_configured"}""" })
         assertNull(DemoSignIn.tokenOf("not json"))
     }
+
+    @Test
+    fun anAgentCopiedToAnotherServerSignsInWhereItsSettingPoints() = runTest {
+        val refusal = """{"error":"signs only for agents that name it","code":"not_demo_agent"}"""
+        val asked = mutableListOf<String>()
+        suspend fun signIn(servers: List<String>, signs: String?): String? {
+            asked.clear()
+            return DemoSignIn.fetchFirst(servers, "pk", "user-7") { url, _ ->
+                asked += url.removeSuffix("/api/demo/identity-token")
+                if (signs != null && url.startsWith(signs)) """{"token":"eyJ.demo.sig"}""" else refusal
+            }
+        }
+        val own = "https://agents.example.com"
+        val graine = "https://www.graine.ai"
+
+        assertEquals("eyJ.demo.sig", signIn(listOf(own, graine), signs = graine))
+        assertEquals(listOf(own, graine), asked, "its own server first")
+        assertEquals("eyJ.demo.sig", signIn(listOf(own, graine), signs = own))
+        assertEquals(listOf(own), asked, "signed by its own server: nobody else is asked")
+        assertNull(signIn(listOf(graine, graine), signs = null))
+        assertEquals(listOf(graine), asked, "one server is asked once")
+    }
 }
