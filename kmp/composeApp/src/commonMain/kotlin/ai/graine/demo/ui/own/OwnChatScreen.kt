@@ -75,7 +75,7 @@ import kotlinx.coroutines.launch
 /**
  * THE CHAT, DRAWN BY THE APP — from `agent.chat`'s public state only:
  * `turns` laid out by `GraineChatRows.build(turns, newConversationBefore)` (day
- * separators, one row per earlier call, "Disconnected · new conversation"),
+ * separators, one row per earlier call, "New conversation"),
  * `status` (Disconnected included) and `typing` in the header, the agent's
  * component, `quickReplies`, the end-of-chat `rating`, the `upcomingCalls`
  * card, and the composer (`send`). The screen says when it appears and goes

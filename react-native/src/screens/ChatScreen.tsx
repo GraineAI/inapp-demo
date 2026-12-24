@@ -115,7 +115,7 @@ export function ChatWindow({ agentName, starters, notice }: { agentName: string;
             );
           }
           if (row.kind !== "turn") {
-            // A day line. Newer SDKs (0.47) also have a "Disconnected · new conversation" row (kind "fresh", given only
+            // A day line. Newer SDKs (0.47) also have a "New conversation" row (kind "fresh", given only
             // when the chat's marks are passed): drawn the same way, so the screen builds against either version.
             return (
               <Text key={row.key} accessibilityRole="header" style={{ alignSelf: "center", color: c.textMuted, fontSize: 12, fontWeight: "600", marginVertical: 4 }}>
