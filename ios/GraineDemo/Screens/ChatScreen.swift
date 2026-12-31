@@ -43,5 +43,7 @@ struct ChatScreen: View {
             model.graine.chatView(agent: agent) { model.closeChat() }
         }
         .background(Color(.systemBackground).ignoresSafeArea())
+        // The conversation is not the page guide's to read; while it shows something, this screen moves aside (AppModel.stepAside).
+        .graineGuidePrivate()
     }
 }

@@ -15,6 +15,7 @@ struct ScheduledCallsView: View {
                 } label: {
                     Label(model.pack?.bookLabel(.main) ?? "Book a call", systemImage: "plus.circle.fill")
                 }
+                .guide(GuideMarks.book(model, .main))
                 .accessibilityIdentifier("schedule_call")
             } footer: {
                 if canBook {
@@ -32,7 +33,7 @@ struct ScheduledCallsView: View {
                 }
             }
 
-            Section("Upcoming") {
+            Section {
                 if model.upcomingCalls.isEmpty {
                     Text(model.callsLoading ? "Loading…" : "No upcoming calls.")
                         .foregroundColor(.secondary)
@@ -45,6 +46,8 @@ struct ScheduledCallsView: View {
                             }
                         }
                 }
+            } header: {
+                Text("Upcoming").guide(GuideMarks.upcoming(model))
             }
 
             if !model.pastCalls.isEmpty {
@@ -57,6 +60,7 @@ struct ScheduledCallsView: View {
                 NavigationLink(value: CallsRoute.callLog) {
                     Label("Call activity", systemImage: "list.bullet.rectangle")
                 }
+                .guide(GuideMarks.callActivity(model))
             }
         }
         .navigationTitle(model.pack?.call.title ?? "Scheduled calls")
@@ -97,6 +101,7 @@ struct ScheduledCallsView: View {
                     Button("Cancel") { cancelling = item }
                         .font(.footnote)
                         .buttonStyle(.borderless)
+                        .guide(GuideMarks.cancelCall(item))
                         .accessibilityIdentifier("cancel_\(call.id)")
                 }
             }

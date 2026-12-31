@@ -25,7 +25,7 @@ struct CallLogView: View {
         .navigationTitle("Call activity")
         .toolbar {
             if !model.callLog.entries.isEmpty {
-                Button("Clear") { model.clearCallLog() }
+                Button("Clear") { model.clearCallLog() }.guide(GuideMarks.clearCallActivity())
             }
         }
     }

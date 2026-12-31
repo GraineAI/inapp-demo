@@ -115,6 +115,21 @@ final class FakeGraineClient: GraineClient {
         return nativeCallId
     }
 
+    /// The page guide's way round the app, as the SDK uses it: the router, the app's say, and the chat that folds.
+    var guide: (open: @MainActor (String) -> Bool, mayDo: @MainActor (String, String?) -> Bool, stepAside: @MainActor () -> Void)?
+
+    func useGuide(
+        open: @escaping @MainActor (String) -> Bool,
+        mayDo: @escaping @MainActor (_ action: String, _ name: String?) -> Bool,
+        stepAside: @escaping @MainActor () -> Void
+    ) {
+        guide = (open, mayDo, stepAside)
+    }
+
+    /// The agent's face as the SDK reports it.
+    var face: (@MainActor (DemoAvatar) -> Void)?
+    func watchAvatar(_ onChange: @escaping @MainActor (DemoAvatar) -> Void) { face = onChange }
+
     func chatView(agent: DemoAgent, onClose: @escaping () -> Void) -> AnyView { AnyView(EmptyView()) }
     func voiceBar(agent: DemoAgent, name: String, bottomInset: CGFloat, onClose: @escaping () -> Void) -> AnyView { AnyView(EmptyView()) }
     func callScreen() -> AnyView { AnyView(EmptyView()) }

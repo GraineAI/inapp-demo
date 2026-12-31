@@ -46,6 +46,7 @@ struct ItemsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .guide(GuideMarks.row(model, row))
             .accessibilityIdentifier("item_\(row.id)")
 
             if expanded {
@@ -62,6 +63,7 @@ struct ItemsView: View {
                         ForEach(buttons) { action in
                             Button(action.label) { model.press(action, on: row) }
                                 .buttonStyle(.borderedProminent)
+                                .guide(GuideMarks.rowAction(model, action, row))
                                 .accessibilityIdentifier("action_\(action.name)_\(row.id)")
                         }
                     }

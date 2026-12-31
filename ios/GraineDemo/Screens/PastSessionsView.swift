@@ -70,6 +70,8 @@ struct PastSessionsView: View {
             }
         }
         .accessibilityIdentifier("past_sessions")
+        // Earlier conversations: the page guide never lists anything here.
+        .graineGuidePrivate()
     }
 
     /// Nothing listed: why not, still loading, or none yet.

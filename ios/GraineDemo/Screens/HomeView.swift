@@ -24,6 +24,7 @@ struct HomeView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .guide(GuideMarks.homeCard(model, card))
                         .accessibilityIdentifier("card_\(card.id)")
                     }
                 }
@@ -37,6 +38,7 @@ struct HomeView: View {
                 Button { model.open(.profile) } label: {
                     Image(systemName: "person.crop.circle")
                 }
+                .guide(GuideMarks.profile(model))
                 .accessibilityLabel("Profile")
                 .accessibilityIdentifier("profile")
             }
@@ -54,17 +56,19 @@ struct HomeView: View {
                     StatusChip(text: memory.label, tone: memory.on ? .positive : .neutral)
                 }
                 .buttonStyle(.plain)
+                .guide(GuideMarks.memoryChip(model))
                 .accessibilityIdentifier("memory_chip")
             }
         }
     }
 
     private func agentCard(_ pack: UseCasePack) -> some View {
-        Card("\(model.name(of: .main)), your \(model.profile(.main)?.role ?? pack.agentRole)") {
+        let agent = model.name(of: .main)
+        return Card("\(agent), your \(model.profile(.main)?.role ?? pack.agentRole)") {
             HStack(spacing: 12) {
-                ActionTile(title: "Talk", systemImage: "waveform") { model.talk() }
-                ActionTile(title: "Chat", systemImage: "bubble.left.and.bubble.right") { model.open(.chat) }
-                ActionTile(title: "Call", systemImage: "phone") { model.callAgent() }
+                ActionTile(title: "Talk", systemImage: "waveform") { model.talk() }.guide(GuideMarks.talk(agent))
+                ActionTile(title: "Chat", systemImage: "bubble.left.and.bubble.right") { model.open(.chat) }.guide(GuideMarks.chat(agent))
+                ActionTile(title: "Call", systemImage: "phone") { model.callAgent() }.guide(GuideMarks.call(agent))
             }
             Divider()
             Toggle(isOn: Binding(get: { model.faceOn }, set: { model.setFace($0) })) {
@@ -75,6 +79,7 @@ struct HomeView: View {
                         .foregroundColor(.secondary)
                 }
             }
+            .guide(GuideMarks.face(model))
             .accessibilityIdentifier("face_switch")
         }
     }
@@ -98,10 +103,12 @@ struct HomeView: View {
             HStack(spacing: 16) {
                 Button(pack.bookLabel(.main)) { Task { await model.book(.main) } }
                     .buttonStyle(.borderedProminent)
+                    .guide(GuideMarks.book(model, .main))
                     .accessibilityIdentifier("home_book")
                 Button(pack.call.title) { model.open(.calls) }
             }
             .font(.subheadline.weight(.semibold))
         }
+        .guide(GuideMarks.nextCall(model))
     }
 }

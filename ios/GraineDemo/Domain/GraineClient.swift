@@ -54,6 +54,16 @@ protocol GraineClient: AnyObject {
     func registerAction(_ name: String, agent: DemoAgent, handler: @escaping @MainActor ([String: Any]) -> DemoActionResult)
     func unregisterActions()
 
+    // The page guide: the agent shows the person round this app's own screens (GuideMarks), for every agent
+    /// `open`: the app's router, given a route or a screen's name, answering whether it opened one. `mayDo`: the app's
+    /// say before everything the guide does, by the action's name and the mark's. `stepAside`: the app's own chat folds
+    /// while something is shown.
+    func useGuide(
+        open: @escaping @MainActor (String) -> Bool,
+        mayDo: @escaping @MainActor (_ action: String, _ name: String?) -> Bool,
+        stepAside: @escaping @MainActor () -> Void
+    )
+
     // Scheduled calls, per agent
     /// The agent can be booked from the app now (the SDK's `bookingAvailable`). Read again after sign-in and when a session arrives.
     func bookingAvailable(_ agent: DemoAgent) -> Bool
@@ -105,8 +115,13 @@ protocol GraineClient: AnyObject {
     func avatarView() -> AnyView
 }
 
-/// A client without the face (the offline demo, the tests' fake): calls stay voice only.
+/// A client without the page guide or the face (the offline demo, the tests' fake): calls stay voice only.
 extension GraineClient {
+    func useGuide(
+        open: @escaping @MainActor (String) -> Bool,
+        mayDo: @escaping @MainActor (_ action: String, _ name: String?) -> Bool,
+        stepAside: @escaping @MainActor () -> Void
+    ) {}
     func setFaceShown(_ on: Bool) {}
     func watchAvatar(_ onChange: @escaping @MainActor (DemoAvatar) -> Void) {}
     func avatarView() -> AnyView { AnyView(EmptyView()) }

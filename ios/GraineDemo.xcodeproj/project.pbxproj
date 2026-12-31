@@ -26,7 +26,9 @@
 		5F9A21272F7D3D3386063DE6 /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1A42B0FF88E02B3844E059 /* MemoryView.swift */; };
 		64AA863EB3670D529FF50760 /* GraineDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5AB17C17913986D645C91E /* GraineDemoApp.swift */; };
 		66F78752B6A60934E59FAC5E /* ItemsState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F0D646D0F51A16B1A52EA4 /* ItemsState.swift */; };
+		768A1F3E16DC0B1A17C9C913 /* GuideMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69518B60036867D1B2A8767B /* GuideMarks.swift */; };
 		7CC158B76923ADF32930D580 /* DemoAvatarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20F121ACF3280E2FDD70E75 /* DemoAvatarTests.swift */; };
+		976FA4434825801C7DD889BB /* GuideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE30F6F83D70A2F1C25D87C /* GuideTests.swift */; };
 		9A705855C9520B1D038F259B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059A14E0E851E5703D4E08EE /* RootView.swift */; };
 		9EA37EE97184A0F9FE23A27F /* UseCasePack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A7D79F712BEA6CF57CDE44 /* UseCasePack.swift */; };
 		A388A7B82AAD75537EBEADC2 /* TestPack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14AD8F42B3B833E36F79726 /* TestPack.swift */; };
@@ -70,11 +72,13 @@
 		1A9EF033BDB460243A471D01 /* GraineService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraineService.swift; sourceTree = "<group>"; };
 		1D8D05B091CF72CF0A247A56 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		2C4BECBB0340824ADB0364BE /* CallPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallPresentation.swift; sourceTree = "<group>"; };
+		4EE30F6F83D70A2F1C25D87C /* GuideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideTests.swift; sourceTree = "<group>"; };
 		534623D318F5C19A5F3137B3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		53E46D8EDACE36D9F55C97A3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		546214C3AAC6F0018E63EC4D /* GraineClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraineClient.swift; sourceTree = "<group>"; };
 		54CE9616616A63048C5B11ED /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		573C587D8E88B069C483665D /* ItemsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemsView.swift; sourceTree = "<group>"; };
+		69518B60036867D1B2A8767B /* GuideMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideMarks.swift; sourceTree = "<group>"; };
 		6A5E44D85D9920C3297A118E /* ScheduledCallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduledCallsView.swift; sourceTree = "<group>"; };
 		6F4EA1895F8C26DEA8855EA4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		713D231EC886D4BCF300EF68 /* PastSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastSessions.swift; sourceTree = "<group>"; };
@@ -121,6 +125,7 @@
 			children = (
 				DEC1FD8F885E03DD06EDC7E4 /* CallLogView.swift */,
 				0A85861443B4BEE49785E66C /* ChatScreen.swift */,
+				69518B60036867D1B2A8767B /* GuideMarks.swift */,
 				1D8D05B091CF72CF0A247A56 /* HelpView.swift */,
 				BD2D9A4F6685D1F711E4F611 /* HomeView.swift */,
 				573C587D8E88B069C483665D /* ItemsView.swift */,
@@ -236,6 +241,7 @@
 				DE597B4E99CACACF746AAE06 /* CallTextTests.swift */,
 				C20F121ACF3280E2FDD70E75 /* DemoAvatarTests.swift */,
 				1602680C4FCDCB53CC940920 /* FakeGraineClient.swift */,
+				4EE30F6F83D70A2F1C25D87C /* GuideTests.swift */,
 				77DB23F28558FF91DBBE0239 /* PackTests.swift */,
 				C1042DF058A94B73588D9ABE /* PastSessionsTests.swift */,
 				C7B9A81DFBDD56BA44595F25 /* TestClock.swift */,
@@ -355,6 +361,7 @@
 				CBBF52FA4DA3D9C0A772CC75 /* CallTextTests.swift in Sources */,
 				7CC158B76923ADF32930D580 /* DemoAvatarTests.swift in Sources */,
 				CF4A8C372679E58427B04ED0 /* FakeGraineClient.swift in Sources */,
+				976FA4434825801C7DD889BB /* GuideTests.swift in Sources */,
 				0D8927356E6284518D6EE7FB /* PackTests.swift in Sources */,
 				10E0BD404ADAA9AD5FD7F80C /* PastSessionsTests.swift in Sources */,
 				AABD076AC27D815DEBAC3D0F /* TestClock.swift in Sources */,
@@ -378,6 +385,7 @@
 				A98B76D2A1515036A643C190 /* GraineClient.swift in Sources */,
 				64AA863EB3670D529FF50760 /* GraineDemoApp.swift in Sources */,
 				1A14B8B2D889C80545B3FD79 /* GraineService.swift in Sources */,
+				768A1F3E16DC0B1A17C9C913 /* GuideMarks.swift in Sources */,
 				55AABC5CF3951F263CFED74B /* HelpView.swift in Sources */,
 				12AFD5E53499A52455873705 /* HomeView.swift in Sources */,
 				66F78752B6A60934E59FAC5E /* ItemsState.swift in Sources */,

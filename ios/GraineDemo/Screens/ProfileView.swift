@@ -17,6 +17,8 @@ struct ProfileView: View {
                     }
                     row("Use case", pack.appTitle)
                 }
+                // Who the person is: the page guide never lists it.
+                .graineGuidePrivate()
             }
 
             Section {
@@ -24,14 +26,15 @@ struct ProfileView: View {
                     get: { model.memoryOn },
                     set: { model.setMemory($0) }
                 ))
-                Button("What \(agent) remembers") { model.open(.memory) }
-                Button("Erase everything \(agent) remembers", role: .destructive) { confirmErase = true }
+                .guide(GuideMarks.memorySwitch(model))
+                Button("What \(agent) remembers") { model.open(.memory) }.guide(GuideMarks.remembers(model))
+                Button("Erase everything \(agent) remembers", role: .destructive) { confirmErase = true }.guide(GuideMarks.erase(model))
             } header: {
                 Text("Memory")
             }
 
             Section("Calls") {
-                Button("Call activity") { model.open(.callLog) }
+                Button("Call activity") { model.open(.callLog) }.guide(GuideMarks.callActivity(model))
             }
 
             Section {
@@ -45,6 +48,7 @@ struct ProfileView: View {
 
             Section {
                 Button("Sign out", role: .destructive) { model.signOut() }
+                    .guide(GuideMarks.signOut())
                     .accessibilityIdentifier("sign_out")
             }
         }

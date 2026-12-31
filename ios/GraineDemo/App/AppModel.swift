@@ -3,12 +3,34 @@ import GraineInApp
 import SwiftUI
 
 /// The tabs along the bottom.
-enum DemoTab: Hashable {
+enum DemoTab: Hashable, CaseIterable {
     case home
     case items
     case calls
     case help
     case memory
+
+    /// The words under its icon.
+    func label(_ pack: UseCasePack?) -> String {
+        switch self {
+        case .home: return "Home"
+        case .items: return pack?.items.title ?? "Items"
+        case .calls: return "Calls"
+        case .help: return "Help"
+        case .memory: return "Memory"
+        }
+    }
+
+    /// The screen it opens.
+    var screen: DemoScreen {
+        switch self {
+        case .home: return .home
+        case .items: return .items
+        case .calls: return .calls
+        case .help: return .help
+        case .memory: return .memory
+        }
+    }
 }
 
 /// Pushed inside the Home tab.
@@ -56,6 +78,8 @@ final class AppModel: ObservableObject {
     /// The agent whose voice bar is up; nil when none is.
     @Published private(set) var voiceAgent: DemoAgent?
     @Published private(set) var callScreenVisible = false
+    /// The agent whose chat moved aside so the page guide could show the screen under it (`stepAside`); nil when none did.
+    @Published private(set) var chatAside: DemoAgent?
     /// The row shown expanded on the Items screen.
     @Published var expandedRowId: String?
 
@@ -76,6 +100,8 @@ final class AppModel: ObservableObject {
     @Published var notice: String?
     /// "Show the agent's face", remembered on this device; and the face as the SDK reports it.
     @Published private(set) var faceOn = false
+    /// The face made room for what the page guide shows (`guideMayDo`): the voice bar carries the conversation.
+    @Published private var faceAside = false
     @Published private(set) var avatar = DemoAvatar.off
 
     // Past sessions
@@ -117,6 +143,11 @@ final class AppModel: ObservableObject {
         faceOn = defaults.bool(forKey: AppModel.faceKey)
         graine.setFaceShown(faceOn)
         graine.watchAvatar { [weak self] face in self?.avatar = face }
+        graine.useGuide(
+            open: { [weak self] in self?.guideOpens($0) ?? false },
+            mayDo: { [weak self] in self?.guideMayDo($0, $1) ?? false },
+            stepAside: { [weak self] in self?.stepAside() }
+        )
         registerActions()
         refreshBookable()
         agentMemoryEnabled = graine.agentMemoryEnabled
@@ -187,6 +218,7 @@ final class AppModel: ObservableObject {
         calls = []
         memories = []
         chatAgent = nil
+        chatAside = nil
         voiceAgent = nil
         closePastSessions()
         homePath = []
@@ -284,6 +316,7 @@ final class AppModel: ObservableObject {
             voiceAgent = nil
         }
         chatAgent = agent
+        chatAside = nil
         describeScreen()
     }
 
@@ -291,6 +324,50 @@ final class AppModel: ObservableObject {
         chatAgent = nil
         describeScreen()
     }
+
+    // MARK: - The page guide (its marks are in Screens/GuideMarks.swift)
+
+    /**
+     * The page guide's router (`GraineGuide.onNavigate`): opens the screen `to` names with the app's own navigation, and
+     * answers whether it did. A mark's route ("/medicines") or a screen as the person knows it ("Medicines", "Call
+     * activity"). Never the chat: a conversation opens with the person's own tap.
+     */
+    func guideOpens(_ to: String) -> Bool {
+        let asked = to.trimmingCharacters(in: CharacterSet(charactersIn: "/").union(.whitespacesAndNewlines)).lowercased()
+        let screen = DemoScreen.allCases.first { [$0.rawValue, $0.contextName(pack).lowercased(), $0.title(pack).lowercased()].contains(asked) }
+        guard user != nil, let screen, screen != .signIn, screen != .chat else { return false }
+        open(screen)
+        return true
+    }
+
+    /**
+     * The page guide is about to show something, and a chat covers it (`GraineGuide.onStepAside`): the chat folds to a
+     * button above the tabs. Its conversation goes on; the SDK keeps it for 30 seconds after the guide's last action.
+     */
+    func stepAside() {
+        guard let agent = chatAgent else { return }
+        closeChat()
+        chatAside = agent
+    }
+
+    /// That button: the chat again, as it was.
+    func backToChat() {
+        if let agent = chatAside { openChat(agent) }
+    }
+
+    /**
+     * The app's say before everything the page guide does (`GraineGuide.beforeAction`): GuideMarks.mayDo's list, and
+     * nothing at all while a call covers the app. The agent's face covers part of it too, but makes room: with a yes, the
+     * conversation goes on in the voice bar and the person sees what is shown. The face is back at the next Talk.
+     */
+    func guideMayDo(_ action: String, _ name: String?) -> Bool {
+        guard !callScreenVisible, GuideMarks.mayDo(action, name) else { return false }
+        if voiceAgent != nil, action != "page_read" { faceAside = true }
+        return true
+    }
+
+    /// A call, or Past sessions, is drawn over the tabs: nothing under it is there for the guide.
+    var guideCovered: Bool { callScreenVisible || pastSessionsAgent != nil }
 
     /// A starter chip: send it in that agent's chat, and show the chat.
     func startChat(with text: String, agent: DemoAgent = .main) {
@@ -304,18 +381,21 @@ final class AppModel: ObservableObject {
     /// "Show the agent's face": the face over the voice bar and on the call screen, when the agent has one.
     func setFace(_ on: Bool) {
         faceOn = on
+        faceAside = false
         defaults.set(on, forKey: AppModel.faceKey)
         graine.setFaceShown(on)
     }
 
     /// The face is drawn over the voice bar: switched on, a call in the bar, and a face to show.
-    var faceOverBar: Bool { faceOn && voiceAgent != nil && !chatOpen && avatar.showsFace }
+    var faceOverBar: Bool { faceOn && !faceAside && voiceAgent != nil && !chatOpen && avatar.showsFace }
 
     /// "Talk": that agent's voice bar, and the call in it.
     func talk(_ agent: DemoAgent = .main) {
         guard isAvailable(agent) else { return }
         if voiceAgent != nil && voiceAgent != agent { graine.endVoice() }
         voiceAgent = agent
+        chatAside = nil
+        faceAside = false
         graine.startVoice(agent: agent)
     }
 

@@ -18,9 +18,10 @@ struct HelpView: View {
                             Text(role).font(.subheadline).foregroundColor(.secondary)
                         }
                         HStack(spacing: 12) {
-                            ActionTile(title: "Talk", systemImage: "waveform") { model.talk(.help) }
-                            ActionTile(title: "Chat", systemImage: "bubble.left.and.bubble.right") { model.openChat(.help) }
-                            ActionTile(title: "Call", systemImage: "phone") { model.callAgent(.help) }
+                            let desk = model.name(of: .help)
+                            ActionTile(title: "Talk", systemImage: "waveform") { model.talk(.help) }.guide(GuideMarks.talk(desk))
+                            ActionTile(title: "Chat", systemImage: "bubble.left.and.bubble.right") { model.openChat(.help) }.guide(GuideMarks.chat(desk))
+                            ActionTile(title: "Call", systemImage: "phone") { model.callAgent(.help) }.guide(GuideMarks.call(desk))
                         }
                     }
                     if let starters = profile?.starters, !starters.isEmpty {
@@ -34,6 +35,7 @@ struct HelpView: View {
                                     }
                                     .padding(.vertical, 4)
                                 }
+                                .guide(GuideMarks.starter(starter, model.name(of: .help)))
                                 .accessibilityIdentifier("help_starter_\(starter)")
                             }
                         }
@@ -45,6 +47,7 @@ struct HelpView: View {
                         // Booked with the help desk's own agent, in the SDK's sheet.
                         Button(model.pack?.bookLabel(.help) ?? "Book a call") { Task { await model.book(.help) } }
                             .font(.subheadline.weight(.semibold))
+                            .guide(GuideMarks.book(model, .help))
                             .accessibilityIdentifier("help_book")
                         if !model.canBook(.help) {
                             Text(CallText.bookingUnavailable)

@@ -19,6 +19,7 @@ struct MemoryView: View {
                     get: { model.memoryOn },
                     set: { model.setMemory($0) }
                 ))
+                .guide(GuideMarks.memorySwitch(model))
                 .accessibilityIdentifier("memory_switch")
             } footer: {
                 if model.agentMemoryEnabled == false {
@@ -52,6 +53,8 @@ struct MemoryView: View {
             } header: {
                 Text("What \(agent) remembers about you")
             }
+            // What is remembered is between the person and the agent: the page guide never lists it.
+            .graineGuidePrivate()
 
             Section {
                 Button(role: .destructive) {
@@ -60,6 +63,7 @@ struct MemoryView: View {
                     Text(erasing ? "Erasing…" : "Erase everything \(agent) remembers")
                 }
                 .disabled(erasing)
+                .guide(GuideMarks.erase(model, enabled: !erasing))
                 .accessibilityIdentifier("erase_memory")
             } footer: {
                 Text("This cannot be undone. Your \(model.pack?.items.title.lowercased() ?? "list") and scheduled calls are not affected.")

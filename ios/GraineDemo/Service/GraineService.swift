@@ -169,6 +169,19 @@ final class GraineService: GraineClient {
         registeredActions.removeAll()
     }
 
+    // MARK: - The page guide
+
+    func useGuide(
+        open: @escaping @MainActor (String) -> Bool,
+        mayDo: @escaping @MainActor (_ action: String, _ name: String?) -> Bool,
+        stepAside: @escaping @MainActor () -> Void
+    ) {
+        // The SDK asks all three on the main thread, and only while a conversation is open.
+        GraineGuide.onNavigate { to in MainActor.assumeIsolated { open(to) } }
+        GraineGuide.beforeAction { action in MainActor.assumeIsolated { mayDo(action.name, action.target) } }
+        GraineGuide.onStepAside = { MainActor.assumeIsolated { stepAside() } }
+    }
+
     // MARK: - Scheduled calls
 
     func bookingAvailable(_ agent: DemoAgent) -> Bool {
