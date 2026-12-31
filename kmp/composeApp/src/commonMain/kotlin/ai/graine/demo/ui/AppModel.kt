@@ -118,8 +118,11 @@ class AppModel(
     /** The face made room for what the page guide shows ([guideMayDo]): the voice bar carries the conversation. */
     private var faceAside by mutableStateOf(false)
 
+    /** The face is switched on, and not making room for what the guide shows. */
+    val faceShows: Boolean get() = faceOn && !faceAside
+
     /** The face stage covers the app: a Talk with the main agent, the face switch on, in Graine's screens. */
-    val faceStage: Boolean get() = faceOn && !faceAside && voiceAgent == DemoAgent.MAIN && !chatOpen && !ownDesign
+    val faceStage: Boolean get() = faceShows && voiceAgent == DemoAgent.MAIN && !chatOpen && !ownDesign
 
     /** Show (or stop showing) the agent's face: over the voice bar while a call in it has one, and on the call screen. */
     fun setFace(on: Boolean) {
@@ -674,7 +677,7 @@ class AppModel(
      */
     fun guideMayDo(action: String, name: String?): Boolean {
         if (graine.callCoversScreen() || !GuideMarks.mayDo(action, name)) return false
-        if (faceStage && action != "page_read") faceAside = true
+        if (voiceAgent != null && action != "page_read") faceAside = true
         return true
     }
 

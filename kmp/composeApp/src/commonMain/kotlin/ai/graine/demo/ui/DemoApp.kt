@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +58,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.BoxScope
@@ -95,10 +99,18 @@ fun DemoApp(model: AppModel) {
                 // (AppModel.stepAside, guideMayDo).
                 val covered = call.showsCallScreen || model.endedCall != null || model.pastSessionsAgent != null ||
                     model.ownBooking != null || model.publicStateOpen
+                // The voice bar (or the app's own voice panel) lies over the bottom of the tabs, so the tabs end where it
+                // starts: a page's last button can be scrolled into sight, by the person and by the page guide.
+                var ownPanel by remember { mutableStateOf(0.dp) }
+                val talkRoom = when {
+                    voice == null || model.chatOpen || faceStage -> 0.dp
+                    model.ownDesign -> ownPanel.coerceAtMost(OWN_PANEL_ROOM)
+                    else -> VOICE_BAND
+                }
                 when {
                     model.pack == null -> NoPacks()
                     model.user == null -> SignInScreen(model)
-                    else -> GuideCovered(covered) { MainTabs(model) }
+                    else -> GuideCovered(covered) { MainTabs(model, talkRoom) }
                 }
 
                 model.chatAgent?.let { agent ->
@@ -135,18 +147,21 @@ fun DemoApp(model: AppModel) {
                     key(voice, model.ownDesign) {
                         if (model.ownDesign) {
                             // The app's own voice panel, over the screen it talks about, above the tab bar.
+                            val density = LocalDensity.current
                             GraineGuidePrivate {
                                 OwnTalkPanel(
                                     model,
                                     voice,
-                                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 88.dp),
+                                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                                        .padding(start = 12.dp, end = 12.dp, bottom = 88.dp)
+                                        .onSizeChanged { ownPanel = with(density) { it.height.toDp() } + 16.dp },
                                 )
                             }
                         } else {
                             // The bar draws itself at the bottom of the band it is given, above the tab bar.
                             GraineAgentBar(
                                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
-                                    .padding(bottom = 80.dp).height(200.dp),
+                                    .padding(bottom = 80.dp).height(VOICE_BAND),
                                 name = model.nameOf(voice),
                                 onClose = { model.voiceBarClosed() },
                                 agent = voice.sdkName,
@@ -155,7 +170,7 @@ fun DemoApp(model: AppModel) {
                     }
                 }
 
-                if (model.ownDesign && model.faceOn && voice != null && !model.chatOpen && face.showsFace) {
+                if (model.ownDesign && model.faceShows && voice != null && !model.chatOpen && face.showsFace) {
                     // Your own design: the face where it always was, above the app's own voice panel.
                     GraineAvatarFace(
                         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 296.dp)
@@ -202,8 +217,9 @@ fun DemoApp(model: AppModel) {
     }
 }
 
+/** [talkRoom]: how much of the bottom the voice bar or panel takes while a Talk goes on. */
 @Composable
-private fun MainTabs(model: AppModel) {
+private fun MainTabs(model: AppModel, talkRoom: Dp) {
     val pack = model.pack ?: return
     if (model.callLogOpen) PlatformBackHandler { model.closeCallLog() }
     if (model.profileOpen) PlatformBackHandler { model.closeProfile() }
@@ -221,7 +237,7 @@ private fun MainTabs(model: AppModel) {
             }
         },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        Box(Modifier.padding(padding).padding(bottom = talkRoom).fillMaxSize()) {
             // A pack with a storefront draws Home and the list screen as a store's; every other pack, the generic ones.
             val storefront = pack.store != null
             when (model.tab) {
@@ -240,6 +256,12 @@ private fun MainTabs(model: AppModel) {
 }
 
 private val BACK_TO_CHAT = 48.dp
+
+/** The band above the tabs the SDK's voice bar draws itself in. */
+private val VOICE_BAND = 200.dp
+
+/** The most the app's own voice panel takes from the tabs: a taller one (a card in it) lies over them, as before. */
+private val OWN_PANEL_ROOM = 360.dp
 
 /** The chat moved aside for the page guide (AppModel.stepAside): this strip above the tabs takes the person back to it. */
 @Composable

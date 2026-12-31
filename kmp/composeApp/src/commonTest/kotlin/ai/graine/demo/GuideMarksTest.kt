@@ -484,6 +484,25 @@ class GuideMarksTest {
         }
     }
 
+    /** The app's own design draws the face as a picture over the tabs: it makes room too. */
+    @Test
+    fun theFacePictureMakesRoomInTheAppsOwnDesign() = runTest {
+        val t = tour("retail-shopping")
+        val m = t.model
+        val mayDo = assertNotNull(t.client.guide).mayDo
+        m.chooseOwnDesign(true)
+        m.setFace(true)
+        m.talk()
+        assertTrue(m.faceShows)
+        assertTrue(mayDo("page_read", null))
+        assertTrue(m.faceShows, "reading shows nothing")
+        assertTrue(mayDo("page_point", "Wallet"))
+        assertFalse(m.faceShows)
+        assertTrue(m.faceOn, "the switch stays as the person left it")
+        m.talk()
+        assertTrue(m.faceShows, "back at the next Talk")
+    }
+
     /** A call's screen makes no room: the agent is told no, and says where things are instead. */
     @Test
     fun nothingIsShownUnderACall() = runTest {
