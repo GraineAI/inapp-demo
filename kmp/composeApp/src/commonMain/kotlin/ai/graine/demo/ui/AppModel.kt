@@ -21,6 +21,7 @@ import ai.graine.demo.domain.ItemsState
 import ai.graine.demo.domain.OwnBooking
 import ai.graine.demo.domain.OwnText
 import ai.graine.demo.domain.PastSessionsText
+import ai.graine.demo.domain.Preferences
 import ai.graine.demo.domain.SessionTranscript
 import ai.graine.demo.domain.RowMatch
 import ai.graine.demo.domain.UseCasePack
@@ -51,8 +52,17 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 
-/** The tabs along the bottom. Profile opens from Home. */
-enum class DemoTab { HOME, ITEMS, CALLS, HELP, MEMORY }
+/** The tabs along the bottom, each with the screen it shows. Profile opens from Home. */
+enum class DemoTab(val screen: DemoScreen) {
+    HOME(DemoScreen.HOME),
+    ITEMS(DemoScreen.ITEMS),
+    CALLS(DemoScreen.CALLS),
+    HELP(DemoScreen.HELP),
+    MEMORY(DemoScreen.MEMORY);
+
+    /** The words on it: the pack's for its list ("Deliveries"). */
+    fun label(pack: UseCasePack?): String = if (this == ITEMS) screen.title(pack) else name.lowercase().replaceFirstChar { it.uppercase() }
+}
 
 /**
  * THE APP'S STATE: the use-case pack, who is signed in, where they are, the
@@ -105,9 +115,16 @@ class AppModel(
         graine.setFaceShown(faceOn)
     }
 
+    /** The face made room for what the page guide shows ([guideMayDo]): the voice bar carries the conversation. */
+    private var faceAside by mutableStateOf(false)
+
+    /** The face stage covers the app: a Talk with the main agent, the face switch on, in Graine's screens. */
+    val faceStage: Boolean get() = faceOn && !faceAside && voiceAgent == DemoAgent.MAIN && !chatOpen && !ownDesign
+
     /** Show (or stop showing) the agent's face: over the voice bar while a call in it has one, and on the call screen. */
     fun setFace(on: Boolean) {
         faceOn = on
+        faceAside = false
         store.putString(FACE_KEY, if (on) "1" else null)
         graine.setFaceShown(on)
     }
@@ -159,16 +176,35 @@ class AppModel(
         sentVariables = runCatching { graine.currentVariables() }.getOrDefault(emptyMap())
     }
 
+    // ── preferences (Profile) ───────────────────────────────────────────────
+
+    /** Profile → Preferences as the signed-in person saved them: kept on this phone (domain/Preferences.kt). */
+    var preferences by mutableStateOf(Preferences())
+        private set
+
+    fun savePreferences(next: Preferences) {
+        val pack = pack ?: return
+        val user = user ?: return
+        preferences = Preferences.clean(next.bestTime, next.callMe)
+        Preferences.save(store, pack.id, user.id, preferences)
+    }
+
     var callLogOpen by mutableStateOf(false)
         private set
     /** The agent whose chat is open full screen; null when no chat is open. */
     var chatAgent by mutableStateOf<DemoAgent?>(null)
+        private set
+    /** The agent whose chat moved aside so the page guide could show the screen under it ([stepAside]); null when none did. */
+    var chatAside by mutableStateOf<DemoAgent?>(null)
         private set
     /** The agent whose voice bar is up; null when none is. */
     var voiceAgent by mutableStateOf<DemoAgent?>(null)
         private set
     /** The row shown expanded on the Items screen. */
     var expandedRowId by mutableStateOf<String?>(null)
+        private set
+    /** Counts the items opened by name ([openItem]): the list brings the open one into view each time, the same one too. */
+    var itemsOpened by mutableStateOf(0)
         private set
 
     // What
@@ -261,6 +297,7 @@ class AppModel(
         AgentNames.open(pack?.id)
         graine.onSessionReady = { sessionArrived() }
         graine.onCallEvent = { record(it) }
+        graine.useGuide(router = ::guideOpens, mayDo = ::guideMayDo, stepAside = ::stepAside)
         registerActions()
         collectBooking()
         agentMemoryEnabled = graine.agentMemoryEnabled
@@ -293,6 +330,7 @@ class AppModel(
         if (voiceAgent != null) graine.endVoice()
         voiceAgent = null
         chatAgent = null
+        chatAside = null
         ownBooking = null
         publicStateOpen = false
         endedCall = null
@@ -426,6 +464,7 @@ class AppModel(
         scope.launch { runCatching { graine.requestCallPermissions() } }
         this.user = user
         memoryOn = memory
+        preferences = Preferences.load(store, pack.id, user.id)
         items = sessionStatuses[sessionKey(pack, user)] ?: ItemsState(pack.rowsFor(user))
         expandedRowId = null
         tab = DemoTab.HOME
@@ -456,7 +495,9 @@ class AppModel(
         expandedRowId = null
         calls = emptyList()
         memories = emptyList()
+        preferences = Preferences()
         chatAgent = null
+        chatAside = null
         voiceAgent = null
         ownBooking = null
         publicStateOpen = false
@@ -571,6 +612,7 @@ class AppModel(
             voiceAgent = null
         }
         chatAgent = agent
+        chatAside = null
         describeScreen()
     }
 
@@ -589,6 +631,53 @@ class AppModel(
         describeScreen()
     }
 
+    // ── the page guide: its marks are in ui/GuideMarks.kt ───────────────────
+
+    /**
+     * The page guide's router (GraineGuide.onNavigate): opens the screen [to] names with the app's own navigation, and
+     * answers whether it did. A mark's route ("/calls", "/deliveries/wallet-ananya") or a screen as the person knows it
+     * ("Calls", "Call activity"). Never the chat: a conversation opens with the person's own tap.
+     */
+    fun guideOpens(to: String): Boolean {
+        journey?.takeIf { it.open }?.let { return it.guideOpens(to) }
+        if (user == null) return false
+        val path = to.trim().trim('/').lowercase()
+        val screen = DemoScreen.entries.firstOrNull { screen ->
+            path.substringBefore('/') in listOf(screen.key, screen.contextName(pack).lowercase(), screen.title(pack).lowercase())
+        }
+        if (screen == null || screen == DemoScreen.SIGN_IN || screen == DemoScreen.CHAT) return false
+        val item = path.substringAfter('/', "")
+        if (item.isEmpty()) open(screen)
+        else openItem(items?.rows?.firstOrNull { screen == DemoScreen.ITEMS && it.id.lowercase() == item } ?: return false)
+        return true
+    }
+
+    /**
+     * The page guide is about to show something, and a chat covers it (GraineGuide.onStepAside): the chat folds to a
+     * strip above the tabs. Its conversation goes on; the SDK keeps it for 30 seconds after the guide's last action.
+     */
+    fun stepAside() {
+        val agent = chatAgent ?: return
+        closeChat()
+        chatAside = agent
+    }
+
+    /** That strip: the chat again, as it was. */
+    fun backToChat() {
+        chatAside?.let { openChat(it) }
+    }
+
+    /**
+     * The app's say before everything the page guide does (GraineGuide.beforeAction): GuideMarks.mayDo's list, and
+     * nothing at all while a call covers the app. The agent's face covers it too, but makes room: with a yes, the
+     * conversation goes on in the voice bar and the person sees what is shown. The face is back at the next Talk.
+     */
+    fun guideMayDo(action: String, name: String?): Boolean {
+        if (graine.callCoversScreen() || !GuideMarks.mayDo(action, name)) return false
+        if (faceStage && action != "page_read") faceAside = true
+        return true
+    }
+
     /** A starter chip: send it in that agent's chat, and show the chat. */
     fun startChat(text: String, agent: DemoAgent = DemoAgent.MAIN) {
         if (!isAvailable(agent)) return
@@ -604,6 +693,8 @@ class AppModel(
         if (!isAvailable(agent)) return
         if (voiceAgent != null && voiceAgent != agent) graine.endVoice()
         voiceAgent = agent
+        chatAside = null
+        faceAside = false
         if (!ownDesign) afterSignIn { if (voiceAgent == agent) graine.startVoice(agent) }
     }
 
@@ -657,6 +748,7 @@ class AppModel(
         if (user == null) return
         open(DemoScreen.ITEMS)
         expandedRowId = row.id
+        itemsOpened++
         describeScreen()
     }
 
@@ -956,9 +1048,7 @@ class AppModel(
                 }
             }
             UseCasePack.Effect.OPEN_ITEM -> findRow(args["item"], state, pack).fold({ it }) { row ->
-                open(DemoScreen.ITEMS)
-                expandedRowId = row.id
-                describeScreen()
+                openItem(row)
                 DemoActionResult.ok("Showing ${row.title}.")
             }
             UseCasePack.Effect.SET_STATUS -> findRow(args["item"], state, pack).fold({ it }) { row ->

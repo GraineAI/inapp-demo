@@ -1,11 +1,15 @@
 package ai.graine.demo.ui
 
 import ai.graine.demo.domain.DemoScreen
+import ai.graine.demo.domain.Preferences
 import ai.graine.demo.domain.ServerTokenMode
 import ai.graine.demo.domain.ServerTokenSettings
 import ai.graine.demo.platform.CallReadiness
+import ai.graine.inapp.kmp.compose.GraineGuidePrivate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +21,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,50 +59,58 @@ fun ProfileScreen(model: AppModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { model.closeProfile() }) { Text("Back") }
+            TextButton(onClick = { model.closeProfile() }, modifier = Modifier.guide(GuideMarks.back { model.closeProfile() })) { Text("Back") }
             Text("Profile", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         }
 
-        Section("Signed in as") {
-            Field("Name", user.name)
-            Field(pack.identifierLabel, user.id)
-            user.traits.keys.sorted().forEach { key -> Field(label(key), user.traits[key] ?: "") }
-            Field("Use case", pack.appTitle)
+        // Who the person is, and what goes with it: the page guide never lists any of it, nor this phone's ids and tokens.
+        GraineGuidePrivate {
+            Section("Signed in as") {
+                Field("Name", user.name)
+                Field(pack.identifierLabel, user.id)
+                user.traits.keys.sorted().forEach { key -> Field(label(key), user.traits[key] ?: "") }
+                Field("Use case", pack.appTitle)
+            }
         }
 
-        VariablesSection(model, agent)
+        PreferencesSection(model, agent)
+
+        GraineGuidePrivate { VariablesSection(model, agent) }
 
         Section("Memory") {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().guide(GuideMarks.memorySwitch(model))) {
                 Text("Let $agent remember our conversations", modifier = Modifier.weight(1f))
                 Switch(checked = model.memoryOn, onCheckedChange = { model.setMemory(it) })
             }
-            TextButton(onClick = { model.open(DemoScreen.MEMORY) }) { Text("What $agent remembers") }
-            TextButton(onClick = { confirmErase = true }) { Text("Erase everything $agent remembers", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.guide(GuideMarks.remembers(model))) { Text("What $agent remembers") }
+            TextButton(onClick = { confirmErase = true }, modifier = Modifier.guide(GuideMarks.erase(model))) {
+                Text("Erase everything $agent remembers", color = MaterialTheme.colorScheme.error)
+            }
         }
 
         Section("Calls") {
-            TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }) { Text("Call activity") }
+            TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }, modifier = Modifier.guide(GuideMarks.callActivity(model))) { Text("Call activity") }
             CallReadiness()
         }
 
-        Section("This device") {
-            Field("Install ID", model.graine.installId, monospace = true)
-            Field("Server", model.config.baseUrlFor(model.pack?.id))
-            Text(
-                "The install ID identifies this installation of the app. It is made on this device and is not linked to your phone number.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        GraineGuidePrivate {
+            Section("This device") {
+                Field("Install ID", model.graine.installId, monospace = true)
+                Field("Server", model.config.baseUrlFor(model.pack?.id))
+                Text(
+                    "The install ID identifies this installation of the app. It is made on this device and is not linked to your phone number.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            SecuritySection(model)
+            ServerTokenSection(model)
         }
-
-        SecuritySection(model)
-        ServerTokenSection(model)
 
         OutlinedButton(
             onClick = { model.signOut() },
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().testTag("sign_out"),
+            modifier = Modifier.fillMaxWidth().guide(GuideMarks.signOut()).testTag("sign_out"),
         ) { Text("Sign out") }
         Spacer(Modifier.height(72.dp))
     }
@@ -104,9 +120,52 @@ fun ProfileScreen(model: AppModel) {
             onDismissRequest = { confirmErase = false },
             title = { Text("Erase everything $agent remembers about you?") },
             text = { Text("$agent will no longer recall anything from your earlier conversations.") },
-            confirmButton = { TextButton(onClick = { confirmErase = false; model.forgetMemory() }) { Text("Erase") } },
-            dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("Keep") } },
+            confirmButton = { TextButton(onClick = { confirmErase = false; model.forgetMemory() }, modifier = Modifier.guide(GuideMarks.eraseNow())) { Text("Erase") } },
+            dismissButton = { TextButton(onClick = { confirmErase = false }, modifier = Modifier.guide(GuideMarks.keepMemory { confirmErase = false })) { Text("Keep") } },
         )
+    }
+}
+
+/**
+ * Preferences: when to call the person, and what to call them. A short form the page guide fills in one go while the
+ * person watches — it chooses, types a few letters at a time and saves, through the form's own functions. What is typed
+ * is this screen's state until Save, however it was typed.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PreferencesSection(model: AppModel, agent: String) {
+    var bestTime by remember { mutableStateOf(model.preferences.bestTime) }
+    var callMe by remember { mutableStateOf(model.preferences.callMe) }
+    var saved by remember { mutableStateOf(false) }
+    val chooseTime = { time: String -> bestTime = time; saved = false }
+    val typeName = { name: String -> callMe = name.take(Preferences.CALL_ME_MAX); saved = false }
+    val save = {
+        model.savePreferences(Preferences(bestTime, callMe))
+        callMe = model.preferences.callMe
+        saved = true
+    }
+
+    Section("Preferences") {
+        Text("Best time to call")
+        FlowRow(Modifier.fillMaxWidth().guide(GuideMarks.bestTime(bestTime, chooseTime)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Preferences.TIMES.forEach { time ->
+                FilterChip(selected = time == bestTime, onClick = { chooseTime(time) }, label = { Text(time) }, modifier = Modifier.testTag("best_time_$time"))
+            }
+        }
+        OutlinedTextField(
+            value = callMe,
+            onValueChange = typeName,
+            label = { Text("What should $agent call you?") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().guide(GuideMarks.callMe(model, callMe, typeName)).testTag("call_me"),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = save, modifier = Modifier.guide(GuideMarks.savePreferences(saved, save)).testTag("save_preferences")) { Text("Save preferences") }
+            if (saved) {
+                Text("Saved.", color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("preferences_saved"))
+            }
+        }
+        Text("Kept on this phone only.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

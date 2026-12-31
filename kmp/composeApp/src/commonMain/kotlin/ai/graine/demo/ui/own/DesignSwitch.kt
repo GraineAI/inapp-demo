@@ -2,6 +2,8 @@ package ai.graine.demo.ui.own
 
 import ai.graine.demo.ui.AppModel
 import ai.graine.demo.ui.DemoCard
+import ai.graine.demo.ui.GuideMarks
+import ai.graine.demo.ui.guide
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -28,13 +30,13 @@ fun DesignSwitch(model: AppModel) {
                 selected = !model.ownDesign,
                 onClick = { model.chooseOwnDesign(false) },
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                modifier = Modifier.testTag("design_graine"),
+                modifier = Modifier.guide(GuideMarks.design(model, own = false)).testTag("design_graine"),
             ) { Text("Graine's screens", maxLines = 1) }
             SegmentedButton(
                 selected = model.ownDesign,
                 onClick = { model.chooseOwnDesign(true) },
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                modifier = Modifier.testTag("design_own"),
+                modifier = Modifier.guide(GuideMarks.design(model, own = true)).testTag("design_own"),
             ) { Text("Your own design", maxLines = 1) }
         }
         Text(
@@ -43,6 +45,6 @@ fun DesignSwitch(model: AppModel) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = { model.openPublicState() }, modifier = Modifier.testTag("open_public_state")) { Text("Public state") }
+        TextButton(onClick = { model.openPublicState() }, modifier = Modifier.guide(GuideMarks.publicState(model)).testTag("open_public_state")) { Text("Public state") }
     }
 }

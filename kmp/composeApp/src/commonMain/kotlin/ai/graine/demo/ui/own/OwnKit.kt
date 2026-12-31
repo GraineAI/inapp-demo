@@ -1,5 +1,7 @@
 package ai.graine.demo.ui.own
 
+import ai.graine.demo.ui.GuideMarks
+import ai.graine.demo.ui.guide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +58,7 @@ fun OwnScreen(
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, modifier = Modifier.testTag("own_back")) { Icon(OwnIcons.Back, contentDescription = "Back") }
+                IconButton(onClick = onBack, modifier = Modifier.guide(GuideMarks.back(onBack)).testTag("own_back")) { Icon(OwnIcons.Back, contentDescription = "Back") }
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (subtitle != null) {

@@ -52,7 +52,7 @@ fun ItemsScreen(model: AppModel) {
 private fun ItemRow(model: AppModel, pack: UseCasePack, state: ItemsState, row: UseCasePack.Row) {
     val expanded = model.expandedRowId == row.id
     Column(
-        Modifier.fillMaxWidth().clickable { model.toggleExpanded(row) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("item_${row.id}"),
+        Modifier.fillMaxWidth().guide(GuideMarks.row(model, row, expanded)).clickable { model.toggleExpanded(row) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("item_${row.id}"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -73,7 +73,7 @@ private fun ItemRow(model: AppModel, pack: UseCasePack, state: ItemsState, row: 
             if (buttons.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     buttons.forEach { action ->
-                        Button(onClick = { model.press(action, row) }, modifier = Modifier.testTag("action_${action.name}_${row.id}")) { Text(action.label) }
+                        Button(onClick = { model.press(action, row) }, modifier = Modifier.guide(GuideMarks.rowAction(model, action, row)).testTag("action_${action.name}_${row.id}")) { Text(action.label) }
                     }
                 }
             }

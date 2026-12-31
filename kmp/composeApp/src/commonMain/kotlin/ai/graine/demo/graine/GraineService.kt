@@ -28,6 +28,7 @@ import ai.graine.inapp.kmp.GraineErrorCode
 import ai.graine.inapp.kmp.GraineException
 import ai.graine.inapp.kmp.GraineField
 import ai.graine.inapp.kmp.GraineFieldStatus
+import ai.graine.inapp.kmp.GraineGuide
 import ai.graine.inapp.kmp.GraineMemory
 import ai.graine.inapp.kmp.GraineScheduledCall
 import ai.graine.inapp.kmp.GraineSchedulingRules
@@ -112,6 +113,16 @@ interface GraineClient {
     fun setScreen(context: DemoScreenContext?)
     fun registerAction(name: String, agent: DemoAgent, handler: (Map<String, Any?>) -> DemoActionResult)
     fun unregisterActions()
+
+    /**
+     * The page guide (SDK 0.16.0; the dashboard's Embed & Widgets → Page guide → In your apps): what the agent may see
+     * and use is marked on the screens (ui/GuideMarks.kt). [router] opens the screen it asks for; [mayDo] is the app's
+     * say before everything it does, by the action's name and the mark's; [stepAside] folds the app's own chat while
+     * the agent shows what is under it.
+     */
+    fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {}
+    /** A call's screen covers the app now: it rings, is live, or was missed. */
+    fun callCoversScreen(): Boolean = false
 
     // Booking and scheduled calls, per agent
     /**
@@ -326,6 +337,15 @@ class GraineService private constructor(
         registered.forEach { it() }
         registered.clear()
     }
+
+    // One guide for the whole app, whichever agent the conversation is with.
+    override fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {
+        GraineGuide.onNavigate(router)
+        GraineGuide.beforeAction { mayDo(it.name, it.target) }
+        GraineGuide.onStepAside = stepAside
+    }
+
+    override fun callCoversScreen(): Boolean = Graine.calls.state.value.showsCallScreen
 
     // ── booking and scheduled calls ─────────────────────────────────────────
 

@@ -923,6 +923,31 @@ class JourneyModel(
 
     // ── navigation ──────────────────────────────────────────────────────────
 
+    /** A screen's name, as the menu shows it. */
+    fun screenName(route: JourneyRoute): String = when (route) {
+        JourneyRoute.CHAT -> journey.agents.coach.name
+        JourneyRoute.TODAY -> "Today"
+        JourneyRoute.WEEK -> "My plan"
+        JourneyRoute.PROGRESS -> "Progress"
+        JourneyRoute.ACCOUNT -> "Account"
+        JourneyRoute.SUPPORT -> journey.agents.support.name
+    }
+
+    /**
+     * The page guide's router while the journey is open (GraineGuide.onNavigate): opens the screen [to] names — as the
+     * menu shows it, as its title says, or by its path ("/week") — and answers whether it did. Once the plan is ready.
+     */
+    fun guideOpens(to: String): Boolean {
+        if (!open || stage != JourneyStage.READY) return false
+        val name = to.trim()
+        val next = JourneyRoute.entries.firstOrNull { screenName(it).equals(name, ignoreCase = true) }
+            ?: JourneyRoute.WEEK.takeIf { journey.plan.weekTitle.equals(name, ignoreCase = true) }
+            ?: JourneyTaps.route(name)
+            ?: return false
+        go(next)
+        return true
+    }
+
     fun go(next: JourneyRoute) {
         route = next
         openItem = null

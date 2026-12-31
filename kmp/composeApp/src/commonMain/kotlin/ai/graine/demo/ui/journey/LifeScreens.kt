@@ -8,7 +8,10 @@ import ai.graine.demo.journey.JourneyText
 import ai.graine.demo.journey.JourneyTime
 import ai.graine.demo.journey.Weekday
 import ai.graine.demo.security.GraineSecurity
+import ai.graine.demo.ui.JourneyMarks
 import ai.graine.demo.ui.SecurityCard
+import ai.graine.demo.ui.guide
+import ai.graine.inapp.kmp.compose.GraineGuidePrivate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,11 +58,11 @@ fun TodayScreen(journey: JourneyModel, onMenu: () -> Unit) {
     val count = JourneyStats.today(journey.plan, journey.activity, today)
     JourneyScreen(title = "Today", subtitle = "${day.label} ${today.dayOfMonth} ${MONTHS[today.monthNumber - 1]}", onMenu = onMenu) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            JourneyCard(Modifier.weight(1f)) {
+            JourneyCard(Modifier.weight(1f).guide(JourneyMarks.doneToday(count))) {
                 Text("${count.done} of ${count.of}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("journey_today_done"))
                 Text("done today", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            JourneyCard(Modifier.weight(1f)) {
+            JourneyCard(Modifier.weight(1f).guide(JourneyMarks.streak(JourneyStats.streak(journey.activity, today)))) {
                 Text("${JourneyStats.streak(journey.activity, today)}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("journey_streak"))
                 Text("day streak", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -67,29 +70,31 @@ fun TodayScreen(journey: JourneyModel, onMenu: () -> Unit) {
         j.today.tracker?.let { t ->
             val goal = journey.plan?.targets?.get(t.target)
             val value = journey.activity.tracker[today] ?: 0.0
-            JourneyCard(title = t.label) {
+            val figure = JourneyText.figure(value, t.unit) + (goal?.let { " of ${JourneyText.figure(it, t.unit)}" } ?: "")
+            JourneyCard(Modifier.guide(JourneyMarks.tracker(t.label, figure)), title = t.label) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilledTonalIconButton(onClick = { journey.addToTracker(-1) }, modifier = Modifier.testTag("journey_tracker_minus")) { Icon(JourneyIcons.Minus, contentDescription = "Less") }
+                    FilledTonalIconButton(onClick = { journey.addToTracker(-1) }, modifier = Modifier.guide(JourneyMarks.trackerStep(journey, t.label, -1)).testTag("journey_tracker_minus")) { Icon(JourneyIcons.Minus, contentDescription = "Less") }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            JourneyText.figure(value, t.unit) + (goal?.let { " of ${JourneyText.figure(it, t.unit)}" } ?: ""),
+                            figure,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.testTag("journey_tracker_value"),
                         )
                         if (goal != null && goal > 0) LinearProgressIndicator(progress = { (value / goal).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
                     }
-                    FilledTonalIconButton(onClick = { journey.addToTracker(1) }, modifier = Modifier.testTag("journey_tracker_plus")) { Icon(JourneyIcons.Plus, contentDescription = "More") }
+                    FilledTonalIconButton(onClick = { journey.addToTracker(1) }, modifier = Modifier.guide(JourneyMarks.trackerStep(journey, t.label, 1)).testTag("journey_tracker_plus")) { Icon(JourneyIcons.Plus, contentDescription = "More") }
                 }
             }
         }
         val next = JourneyStats.upNext(journey.plan, today, journey.timeNow())
         if (next != null) {
             val (date, item) = next
-            JourneyCard(title = j.today.upNext, accent = true) {
+            val at = (if (date == today) "" else "${Weekday.of(date).label}, ") + JourneyTime.spoken(item.time)
+            JourneyCard(Modifier.guide(JourneyMarks.upNext(journey, item, at)), title = j.today.upNext, accent = true) {
                 Text(item.title, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    (if (date == today) "" else "${Weekday.of(date).label}, ") + JourneyTime.spoken(item.time) + " · " + j.plan.kindLabel(item.kind),
+                    at + " · " + j.plan.kindLabel(item.kind),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -119,7 +124,7 @@ fun ProgressScreen(journey: JourneyModel, onMenu: () -> Unit) {
     val p = journey.journey.progress
     val week = JourneyStats.week(journey.plan, journey.activity, journey.todayDate(), journey.timeNow())
     JourneyScreen(title = "Progress", onMenu = onMenu) {
-        JourneyCard(title = p.completion) {
+        JourneyCard(Modifier.guide(JourneyMarks.followed(p.completion, week)), title = p.completion) {
             Text(week.percent?.let { "$it%" } ?: "—", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("journey_completion"))
             LinearProgressIndicator(progress = { (week.percent ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
             Text("${week.done} of ${week.of} in the last 7 days", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -128,6 +133,11 @@ fun ProgressScreen(journey: JourneyModel, onMenu: () -> Unit) {
             var text by remember { mutableStateOf("") }
             var problem by remember { mutableStateOf<String?>(null) }
             val trend = journey.measureTrend()
+            val type = { v: String -> text = v.filter { it.isDigit() || it == '.' }.take(6) }
+            val log = {
+                problem = journey.logMeasure(text)
+                if (problem == null) text = ""
+            }
             JourneyCard(title = m.label) {
                 if (trend.size >= 2) {
                     val color = MaterialTheme.colorScheme.primary
@@ -150,23 +160,20 @@ fun ProgressScreen(journey: JourneyModel, onMenu: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = text,
-                        onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' }.take(6) },
+                        onValueChange = type,
                         label = { Text("Today") },
                         suffix = { Text(m.unit) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f).testTag("journey_measure_input"),
+                        modifier = Modifier.weight(1f).guide(JourneyMarks.measure(m.label, text, type)).testTag("journey_measure_input"),
                     )
-                    TextButton(onClick = {
-                        problem = journey.logMeasure(text)
-                        if (problem == null) text = ""
-                    }, modifier = Modifier.testTag("journey_measure_log")) { Text("Log") }
+                    TextButton(onClick = log, modifier = Modifier.guide(JourneyMarks.logMeasure(log)).testTag("journey_measure_log")) { Text("Log") }
                 }
                 problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
         JourneyCard(title = p.weeklyQuestion) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().guide(JourneyMarks.weekly(journey))) {
                 (1..5).forEach { n ->
                     FilterChip(
                         selected = journey.weeklyScore == n,
@@ -193,43 +200,46 @@ fun AccountScreen(journey: JourneyModel, onMenu: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     JourneyScreen(title = "Account", onMenu = onMenu) {
-        JourneyCard(title = journey.profile.values["name"] ?: "You") {
-            j.onboarding.fields.filter { it.key != "name" }.forEach { f ->
-                val v = journey.profile.values[f.key] ?: return@forEach
-                val shown = f.options.firstOrNull { it.value == v }?.label ?: v
-                Row(Modifier.fillMaxWidth()) {
-                    Text(f.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    Text(shown + (f.unit?.let { " $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
+        // Who the person is: the page guide never lists it.
+        GraineGuidePrivate {
+            JourneyCard(title = journey.profile.values["name"] ?: "You") {
+                j.onboarding.fields.filter { it.key != "name" }.forEach { f ->
+                    val v = journey.profile.values[f.key] ?: return@forEach
+                    val shown = f.options.firstOrNull { it.value == v }?.label ?: v
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(f.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text(shown + (f.unit?.let { " $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
-            }
-            journey.account?.let { a ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("User ID ${a.userId}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { clipboard.setText(AnnotatedString(a.userId)); journey.notice = "User ID copied." }) { Text("Copy") }
+                journey.account?.let { a ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("User ID ${a.userId}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { clipboard.setText(AnnotatedString(a.userId)); journey.notice = "User ID copied." }) { Text("Copy") }
+                    }
                 }
             }
         }
         SectionLabel("Language")
-        LanguageChoices(journey)
+        Column(Modifier.guide(JourneyMarks.language(journey))) { LanguageChoices(journey) }
         SectionLabel("Reminders")
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.guide(JourneyMarks.reminders(journey)), verticalAlignment = Alignment.CenterVertically) {
             Text("Check-in reminders", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Switch(checked = s.reminders, onCheckedChange = { journey.setReminders(it) }, modifier = Modifier.testTag("journey_reminders"))
         }
         Text("Quiet hours: no reminders, and no call times offered", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.guide(JourneyMarks.quietFrom(journey, QUIET_STARTS)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             QUIET_STARTS.forEach { start ->
                 FilterChip(selected = s.quietStart == start, onClick = { journey.setQuietHours(start, s.quietEnd) }, label = { Text("From ${JourneyTime.spoken(start)}") })
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.guide(JourneyMarks.quietTo(journey, QUIET_ENDS)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             QUIET_ENDS.forEach { end ->
                 FilterChip(selected = s.quietEnd == end, onClick = { journey.setQuietHours(s.quietStart, end) }, label = { Text("To ${JourneyTime.spoken(end)}") })
             }
         }
         SectionLabel("Your data")
-        SecondaryButton(if (journey.exporting) "Preparing…" else "Download my data", { journey.exportData() }, enabled = !journey.exporting, tag = "journey_download")
-        SecondaryButton("Delete account", { confirmDelete = true }, tag = "journey_delete")
+        SecondaryButton(if (journey.exporting) "Preparing…" else "Download my data", { journey.exportData() }, Modifier.guide(JourneyMarks.download()), enabled = !journey.exporting, tag = "journey_download")
+        SecondaryButton("Delete account", { confirmDelete = true }, Modifier.guide(JourneyMarks.deleteAccount()), tag = "journey_delete")
         SectionLabel("Testing")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -239,8 +249,8 @@ fun AccountScreen(journey: JourneyModel, onMenu: () -> Unit) {
             // Always on in a debug build.
             Switch(checked = journey.testingTools, onCheckedChange = { journey.setTestingTools(it) }, enabled = !journey.isDebugBuild, modifier = Modifier.testTag("journey_testing_tools"))
         }
-        if (journey.testingTools) JourneySecurity(journey)
-        QuietButton("Log out", { journey.logOut() }, tag = "journey_log_out")
+        if (journey.testingTools) GraineGuidePrivate { JourneySecurity(journey) }
+        QuietButton("Log out", { journey.logOut() }, Modifier.guide(JourneyMarks.logOut()), tag = "journey_log_out")
     }
     if (confirmDelete) {
         AlertDialog(
@@ -248,11 +258,14 @@ fun AccountScreen(journey: JourneyModel, onMenu: () -> Unit) {
             title = { Text("Delete your account?") },
             text = { Text("What ${j.agents.coach.name} remembers about you and your conversations are erased, you are signed out, and your plan is removed from this phone. This cannot be undone.") },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; journey.deleteAccount { ok -> if (ok) journey.notice = "Your account was deleted." } }, modifier = Modifier.testTag("journey_delete_confirm")) {
+                TextButton(
+                    onClick = { confirmDelete = false; journey.deleteAccount { ok -> if (ok) journey.notice = "Your account was deleted." } },
+                    modifier = Modifier.guide(JourneyMarks.deleteNow()).testTag("journey_delete_confirm"),
+                ) {
                     Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }, modifier = Modifier.guide(JourneyMarks.keepAccount())) { Text("Cancel") } },
         )
     }
 }

@@ -165,6 +165,16 @@ class FakeGraineClient : GraineClient {
         actions.getOrPut(agent) { mutableMapOf() }[name] = handler
     }
     override fun unregisterActions() { unregisterCount++; actions.clear() }
+
+    /** What the app handed the SDK for the page guide. */
+    class Guide(val router: (String) -> Boolean, val mayDo: (action: String, name: String?) -> Boolean, val stepAside: () -> Unit)
+    var guide: Guide? = null
+    override fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {
+        guide = Guide(router, mayDo, stepAside)
+    }
+    /** A call's screen is up. */
+    var callOnScreen = false
+    override fun callCoversScreen(): Boolean = callOnScreen
     override fun bookingState(agent: DemoAgent): StateFlow<GraineBookingState> {
         bookingReads++
         return booking.getOrPut(agent) { MutableStateFlow(GraineBookingState(false, "not_loaded")) }

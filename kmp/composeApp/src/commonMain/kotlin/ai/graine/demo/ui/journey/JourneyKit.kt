@@ -1,5 +1,8 @@
 package ai.graine.demo.ui.journey
 
+import ai.graine.demo.ui.GuideMarks
+import ai.graine.demo.ui.JourneyMarks
+import ai.graine.demo.ui.guide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,8 +65,8 @@ fun JourneyScreen(
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 when {
-                    onBack != null -> IconButton(onClick = onBack, modifier = Modifier.testTag("journey_back")) { Icon(JourneyIcons.Back, contentDescription = "Back") }
-                    onMenu != null -> IconButton(onClick = onMenu, modifier = Modifier.testTag("journey_menu")) { Icon(JourneyIcons.Menu, contentDescription = "Menu") }
+                    onBack != null -> IconButton(onClick = onBack, modifier = Modifier.guide(GuideMarks.back(onBack)).testTag("journey_back")) { Icon(JourneyIcons.Back, contentDescription = "Back") }
+                    onMenu != null -> IconButton(onClick = onMenu, modifier = Modifier.guide(JourneyMarks.menu(onMenu)).testTag("journey_menu")) { Icon(JourneyIcons.Menu, contentDescription = "Menu") }
                     else -> Box(Modifier.size(12.dp))
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {

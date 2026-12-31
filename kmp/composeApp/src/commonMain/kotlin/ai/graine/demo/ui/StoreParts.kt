@@ -121,9 +121,9 @@ internal fun WalletChip(balance: String, onClick: () -> Unit, modifier: Modifier
 
 /** The user's initial in a circle: Profile. */
 @Composable
-internal fun InitialAvatar(name: String, onClick: () -> Unit) {
+internal fun InitialAvatar(name: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(onClick = onClick).testTag("profile"),
+        modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(onClick = onClick).testTag("profile"),
         contentAlignment = Alignment.Center,
     ) {
         Text(name.take(1).uppercase(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
@@ -132,8 +132,8 @@ internal fun InitialAvatar(name: String, onClick: () -> Unit) {
 
 /** Seven days from today, the next delivery marked: "Next", or the [nothingLabel] when nothing comes. */
 @Composable
-internal fun WeekStrip(days: List<Storefront.Day>, nextLabel: String, nothingLabel: String) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
+internal fun WeekStrip(days: List<Storefront.Day>, nextLabel: String, nothingLabel: String, modifier: Modifier = Modifier) {
+    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
         items(days, key = { it.date.toString() }) { day ->
             val next = day.next
             val bg = when {

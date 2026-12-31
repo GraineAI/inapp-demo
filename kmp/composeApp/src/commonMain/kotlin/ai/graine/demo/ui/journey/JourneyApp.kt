@@ -5,6 +5,10 @@ import ai.graine.demo.journey.JourneyRoute
 import ai.graine.demo.journey.JourneyStage
 import ai.graine.demo.platform.OnAppForeground
 import ai.graine.demo.platform.PlatformBackHandler
+import ai.graine.demo.ui.GuideCovered
+import ai.graine.demo.ui.GuideMark
+import ai.graine.demo.ui.JourneyMarks
+import ai.graine.demo.ui.guide
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,6 +84,8 @@ private fun Main(journey: JourneyModel) {
         scope.launch { drawer.close() }
     }
     val item = journey.openItem
+    // The screen changed behind the open menu (the page guide opened one): the menu closes over it.
+    LaunchedEffect(journey.route) { drawer.close() }
     when {
         item != null -> PlatformBackHandler { journey.closeItem() }
         journey.shareOpen -> PlatformBackHandler { journey.openShare(false) }
@@ -88,44 +94,56 @@ private fun Main(journey: JourneyModel) {
     ModalNavigationDrawer(
         drawerState = drawer,
         drawerContent = {
-            ModalDrawerSheet {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
-                    Text(journey.profile.values["name"] ?: journey.journey.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                    DrawerItem(journey.journey.agents.coach.name, JourneyIcons.Call, journey.route == JourneyRoute.CHAT, "journey_nav_chat") { go(JourneyRoute.CHAT) }
-                    DrawerItem("Today", JourneyIcons.Today, journey.route == JourneyRoute.TODAY, "journey_nav_today") { go(JourneyRoute.TODAY) }
-                    DrawerItem("My plan", JourneyIcons.Plan, journey.route == JourneyRoute.WEEK, "journey_nav_plan") { go(JourneyRoute.WEEK) }
-                    DrawerItem("Progress", JourneyIcons.Progress, journey.route == JourneyRoute.PROGRESS, "journey_nav_progress") { go(JourneyRoute.PROGRESS) }
-                    DrawerItem("Account", JourneyIcons.Account, journey.route == JourneyRoute.ACCOUNT, "journey_nav_account") { go(JourneyRoute.ACCOUNT) }
-                    DrawerItem(journey.journey.agents.support.name, JourneyIcons.Help, journey.route == JourneyRoute.SUPPORT, "journey_nav_support") { go(JourneyRoute.SUPPORT) }
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    DrawerItem("Log out", JourneyIcons.LogOut, false, "journey_nav_log_out") {
-                        scope.launch { drawer.close() }
-                        journey.logOut()
+            // The menu waits beside the screen while it is closed: the page guide knows it only while it is open.
+            GuideCovered(!drawer.isOpen) {
+                ModalDrawerSheet {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
+                        Text(journey.profile.values["name"] ?: journey.journey.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        ScreenItem(journey, JourneyRoute.CHAT, JourneyIcons.Call, "journey_nav_chat") { go(JourneyRoute.CHAT) }
+                        ScreenItem(journey, JourneyRoute.TODAY, JourneyIcons.Today, "journey_nav_today") { go(JourneyRoute.TODAY) }
+                        ScreenItem(journey, JourneyRoute.WEEK, JourneyIcons.Plan, "journey_nav_plan") { go(JourneyRoute.WEEK) }
+                        ScreenItem(journey, JourneyRoute.PROGRESS, JourneyIcons.Progress, "journey_nav_progress") { go(JourneyRoute.PROGRESS) }
+                        ScreenItem(journey, JourneyRoute.ACCOUNT, JourneyIcons.Account, "journey_nav_account") { go(JourneyRoute.ACCOUNT) }
+                        ScreenItem(journey, JourneyRoute.SUPPORT, JourneyIcons.Help, "journey_nav_support") { go(JourneyRoute.SUPPORT) }
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        DrawerItem("Log out", JourneyIcons.LogOut, false, JourneyMarks.logOut(), "journey_nav_log_out") {
+                            scope.launch { drawer.close() }
+                            journey.logOut()
+                        }
                     }
                 }
             }
         },
     ) {
-        when (journey.route) {
-            JourneyRoute.CHAT -> CoachChat(journey, openMenu)
-            JourneyRoute.TODAY -> TodayScreen(journey, openMenu)
-            JourneyRoute.WEEK -> WeekScreen(journey, openMenu)
-            JourneyRoute.PROGRESS -> ProgressScreen(journey, openMenu)
-            JourneyRoute.ACCOUNT -> AccountScreen(journey, openMenu)
-            JourneyRoute.SUPPORT -> SupportChat(journey, openMenu)
+        // What the menu, an item or the share screen covers, the page guide doesn't list.
+        val under = drawer.isOpen || journey.picker != null
+        GuideCovered(under || item != null || journey.shareOpen) {
+            when (journey.route) {
+                JourneyRoute.CHAT -> CoachChat(journey, openMenu)
+                JourneyRoute.TODAY -> TodayScreen(journey, openMenu)
+                JourneyRoute.WEEK -> WeekScreen(journey, openMenu)
+                JourneyRoute.PROGRESS -> ProgressScreen(journey, openMenu)
+                JourneyRoute.ACCOUNT -> AccountScreen(journey, openMenu)
+                JourneyRoute.SUPPORT -> SupportChat(journey, openMenu)
+            }
         }
-        if (item != null) ItemScreen(journey, item)
-        if (journey.shareOpen) ShareScreen(journey)
+        if (item != null) GuideCovered(under || journey.shareOpen) { ItemScreen(journey, item) }
+        if (journey.shareOpen) GuideCovered(under) { ShareScreen(journey) }
     }
 }
 
+/** A line of the menu that opens one of the journey's screens. */
 @Composable
-private fun DrawerItem(label: String, icon: ImageVector, selected: Boolean, tag: String, onClick: () -> Unit) {
+private fun ScreenItem(journey: JourneyModel, route: JourneyRoute, icon: ImageVector, tag: String, onClick: () -> Unit) =
+    DrawerItem(journey.screenName(route), icon, journey.route == route, JourneyMarks.menuItem(journey, route, onClick), tag, onClick)
+
+@Composable
+private fun DrawerItem(label: String, icon: ImageVector, selected: Boolean, mark: GuideMark, tag: String, onClick: () -> Unit) {
     NavigationDrawerItem(
         label = { Text(label) },
         icon = { Icon(icon, contentDescription = null) },
         selected = selected,
         onClick = onClick,
-        modifier = Modifier.testTag(tag),
+        modifier = Modifier.guide(mark).testTag(tag),
     )
 }

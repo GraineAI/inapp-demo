@@ -2,6 +2,7 @@ package ai.graine.demo.ui
 
 import ai.graine.demo.domain.DemoAgent
 import ai.graine.demo.domain.DemoFormat
+import ai.graine.inapp.kmp.compose.GraineGuidePrivate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,9 +31,9 @@ fun CallLogScreen(model: AppModel) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { model.closeCallLog() }) { Text("Back") }
+                TextButton(onClick = { model.closeCallLog() }, modifier = Modifier.guide(GuideMarks.back { model.closeCallLog() })) { Text("Back") }
                 Text("Call activity", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (model.callLog.entries.isNotEmpty()) TextButton(onClick = { model.clearCallLog() }) { Text("Clear") }
+                if (model.callLog.entries.isNotEmpty()) TextButton(onClick = { model.clearCallLog() }, modifier = Modifier.guide(GuideMarks.clearCallActivity())) { Text("Clear") }
             }
         }
         if (model.callLog.entries.isEmpty()) {
@@ -43,16 +44,19 @@ fun CallLogScreen(model: AppModel) {
                 )
             }
         }
+        // The person's own record of their calls: the page guide never lists it.
         items(model.callLog.entries, key = { it.id }) { entry ->
-            Column {
-                Row(verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) {
-                        Text(entry.title(model.nameOf(DemoAgent.of(entry.agent) ?: DemoAgent.MAIN)))
-                        Text("Call ${entry.callId.takeLast(8)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GraineGuidePrivate {
+                Column {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.title(model.nameOf(DemoAgent.of(entry.agent) ?: DemoAgent.MAIN)))
+                            Text("Call ${entry.callId.takeLast(8)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(DemoFormat.time(Instant.fromEpochMilliseconds(entry.at), nowMs()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(DemoFormat.time(Instant.fromEpochMilliseconds(entry.at), nowMs()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HorizontalDivider(Modifier.padding(top = 8.dp))
                 }
-                HorizontalDivider(Modifier.padding(top = 8.dp))
             }
         }
     }

@@ -55,7 +55,7 @@ fun StoreDeliveriesScreen(model: AppModel) {
         if (view.deliveries.isNotEmpty()) { add("deliveries"); view.deliveries.forEach { add(it.row.id) } }
         view.wallet?.let { add("wallet_title"); add(it.row.id) }
     }
-    LaunchedEffect(model.expandedRowId) {
+    LaunchedEffect(model.expandedRowId, model.itemsOpened) {
         val index = model.expandedRowId?.let { order.indexOf(it) } ?: -1
         if (index >= 0) listState.animateScrollToItem(index)
     }
@@ -68,7 +68,7 @@ fun StoreDeliveriesScreen(model: AppModel) {
         item(key = "title") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(pack.items.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                view.wallet?.row?.price?.let { WalletChip(it, onClick = { model.openItem(view.wallet.row) }) }
+                view.wallet?.row?.price?.let { WalletChip(it, onClick = { model.openItem(view.wallet.row) }, modifier = Modifier.guide(GuideMarks.wallet(model, view))) }
             }
         }
         if (view.subscriptions.isNotEmpty()) {
@@ -111,7 +111,7 @@ private fun ProductCard(
     val row = line.row
     val open = alwaysOpen || model.expandedRowId == row.id
     StoreCard(
-        modifier = Modifier.testTag("item_${row.id}"),
+        modifier = Modifier.guide(GuideMarks.row(model, row, open)).testTag("item_${row.id}"),
         highlighted = model.expandedRowId == row.id,
         onClick = { model.toggleExpanded(row) },
         padding = PaddingValues(14.dp),
@@ -144,7 +144,7 @@ private fun ProductCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 buttons.forEachIndexed { i, action ->
-                    val tag = Modifier.height(36.dp).testTag("action_${action.name}_${row.id}")
+                    val tag = Modifier.guide(GuideMarks.rowAction(model, action, row)).height(36.dp).testTag("action_${action.name}_${row.id}")
                     val padding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                     if (i == 0) {
                         FilledTonalButton(onClick = { model.press(action, row) }, modifier = tag, contentPadding = padding) {
@@ -170,7 +170,7 @@ private fun ProductCard(
 @Composable
 private fun WalletCard(model: AppModel, pack: UseCasePack, store: UseCasePack.Store, wallet: Storefront.Line) {
     val row = wallet.row
-    StoreCard(modifier = Modifier.testTag("item_${row.id}"), highlighted = model.expandedRowId == row.id) {
+    StoreCard(modifier = Modifier.guide(GuideMarks.balance(wallet)).testTag("item_${row.id}"), highlighted = model.expandedRowId == row.id) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             EmojiTile(row.icon, size = 48.dp)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -194,7 +194,7 @@ private fun WalletCard(model: AppModel, pack: UseCasePack, store: UseCasePack.St
                         onClick = { model.notice = store.topUpNotice ?: "Payments aren't part of this demo." },
                         label = { Text("+ $amount", fontWeight = FontWeight.SemiBold) },
                         colors = AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.testTag("topup_$amount"),
+                        modifier = Modifier.guide(GuideMarks.topUp(amount)).testTag("topup_$amount"),
                     )
                 }
             }

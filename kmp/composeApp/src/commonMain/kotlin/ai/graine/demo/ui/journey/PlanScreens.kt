@@ -7,6 +7,8 @@ import ai.graine.demo.journey.JourneyTime
 import ai.graine.demo.journey.PlanItem
 import ai.graine.demo.journey.PlanText
 import ai.graine.demo.journey.Weekday
+import ai.graine.demo.ui.JourneyMarks
+import ai.graine.demo.ui.guide
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,7 +91,7 @@ fun WeekScreen(journey: JourneyModel, onMenu: () -> Unit) {
         subtitle = plan?.title,
         onMenu = onMenu,
         actions = {
-            if (plan != null) IconButton(onClick = { journey.openShare(true) }, modifier = Modifier.testTag("journey_share_open")) {
+            if (plan != null) IconButton(onClick = { journey.openShare(true) }, modifier = Modifier.guide(JourneyMarks.sharePreview(journey)).testTag("journey_share_open")) {
                 Icon(JourneyIcons.Share, contentDescription = copy.shareTitle)
             }
         },
@@ -99,7 +101,7 @@ fun WeekScreen(journey: JourneyModel, onMenu: () -> Unit) {
             return@JourneyScreen
         }
         Targets(journey)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(Modifier.guide(JourneyMarks.day(journey)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(Weekday.entries.toList(), key = { it.wire }) { d ->
                 FilterChip(
                     selected = journey.weekDay == d,
@@ -122,7 +124,8 @@ fun Targets(journey: JourneyModel) {
     val copy = journey.journey.plan
     val shown = copy.targets.mapNotNull { m -> plan.targets[m.key]?.let { m to it } }
     if (shown.isEmpty()) return
-    JourneyCard(title = copy.targetsTitle) {
+    val mark = JourneyMarks.targets(copy.targetsTitle, shown.map { (m, v) -> m.label to JourneyText.figure(v, m.unit) })
+    JourneyCard(Modifier.guide(mark), title = copy.targetsTitle) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             shown.forEach { (m, v) ->
                 Column {
@@ -139,7 +142,7 @@ fun Targets(journey: JourneyModel) {
 fun ItemRow(journey: JourneyModel, day: Weekday, item: PlanItem, done: Boolean? = null, onDone: ((Boolean) -> Unit)? = null, onClick: () -> Unit) {
     val copy = journey.journey.plan
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag("journey_item_${day.wire}_${item.time}"),
+        Modifier.fillMaxWidth().guide(JourneyMarks.item(journey, day, item)).clickable(onClick = onClick).padding(vertical = 10.dp).testTag("journey_item_${day.wire}_${item.time}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -151,7 +154,7 @@ fun ItemRow(journey: JourneyModel, day: Weekday, item: PlanItem, done: Boolean? 
             if (figures.isNotEmpty()) Text(figures.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onDone != null) {
-            IconButton(onClick = { onDone(done != true) }, modifier = Modifier.testTag("journey_done_${item.time}")) {
+            IconButton(onClick = { onDone(done != true) }, modifier = Modifier.guide(JourneyMarks.itemDone(item, done == true, onDone)).testTag("journey_done_${item.time}")) {
                 Icon(
                     if (done == true) JourneyIcons.CheckCircle else JourneyIcons.Circle,
                     contentDescription = if (done == true) "Done" else "Mark done",
@@ -191,23 +194,26 @@ fun ItemScreen(journey: JourneyModel, ref: ItemRef) {
                 }
             }
         }
-        item.why?.let { JourneyCard(title = copy.item.why) { Text(it, style = MaterialTheme.typography.bodyMedium) } }
-        item.details?.let { JourneyCard(title = copy.item.details) { Text(it, style = MaterialTheme.typography.bodyMedium) } }
+        item.why?.let { JourneyCard(Modifier.guide(JourneyMarks.about(copy.item.why, it)), title = copy.item.why) { Text(it, style = MaterialTheme.typography.bodyMedium) } }
+        item.details?.let { JourneyCard(Modifier.guide(JourneyMarks.about(copy.item.details, it)), title = copy.item.details) { Text(it, style = MaterialTheme.typography.bodyMedium) } }
         item.swappedFrom?.let {
             Text("Changed from $it" + (item.swapReason?.let { r -> " · $r" } ?: ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (item.swaps.isNotEmpty()) {
             SectionLabel(copy.item.swaps)
-            item.swaps.forEach { s ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { chosen = s }.testTag("journey_swap"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = chosen == s, onClick = { chosen = s })
-                    Text(s, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp))
+            Column(Modifier.guide(JourneyMarks.swaps(journey, item, chosen) { chosen = it })) {
+                item.swaps.forEach { s ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { chosen = s }.testTag("journey_swap"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = chosen == s, onClick = { chosen = s })
+                        Text(s, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp))
+                    }
                 }
             }
-            PrimaryButton(copy.item.useSwap, { chosen?.let { journey.useSwap(ref, it) } }, enabled = chosen != null, tag = "journey_use_swap")
+            val use = { chosen?.let { journey.useSwap(ref, it) } ?: Unit }
+            PrimaryButton(copy.item.useSwap, use, Modifier.guide(JourneyMarks.useSwap(journey, chosen, use)), enabled = chosen != null, tag = "journey_use_swap")
         }
         SecondaryButton(copy.item.ask, { journey.askAbout(ref) }, tag = "journey_ask_about")
     }
@@ -220,6 +226,6 @@ fun ShareScreen(journey: JourneyModel) {
     val copy = journey.journey.plan
     JourneyScreen(title = copy.shareTitle, onBack = { journey.openShare(false) }, modifier = Modifier.testTag("journey_share")) {
         JourneyCard { Text(PlanText.share(journey.journey, plan), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
-        PrimaryButton("Share", { journey.sharePlan() }, tag = "journey_share_send")
+        PrimaryButton("Share", { journey.sharePlan() }, Modifier.guide(JourneyMarks.shareNow()), tag = "journey_share_send")
     }
 }

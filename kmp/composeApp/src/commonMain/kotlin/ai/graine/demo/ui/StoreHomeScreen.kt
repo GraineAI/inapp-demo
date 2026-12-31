@@ -77,11 +77,12 @@ fun StoreHomeScreen(model: AppModel) {
         StoreHeader(model, pack, user, view)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             AskBar(model, agentName)
-            WeekStrip(Storefront.week(Clock.System.todayIn(TimeZone.currentSystemDefault()), view), "Next", "No delivery")
+            val days = Storefront.week(Clock.System.todayIn(TimeZone.currentSystemDefault()), view)
+            WeekStrip(days, "Next", "No delivery", Modifier.guide(GuideMarks.week(days)))
             BasketCard(model, pack, store, view)
             AddOns(model, pack, store, view)
             store.banner?.let { banner ->
-                Banner(banner) { model.openTarget(banner.target) }
+                Banner(banner, Modifier.guide(GuideMarks.banner(model, banner))) { model.openTarget(banner.target) }
             }
             NextCallCard(model, pack, agentName)
             DemoControls(model)
@@ -115,9 +116,9 @@ private fun StoreHeader(model: AppModel, pack: UseCasePack, user: UseCasePack.Us
                 }
             }
             view.wallet?.row?.price?.let { balance ->
-                WalletChip(balance, onClick = { model.openItem(view.wallet.row) }, modifier = Modifier.padding(end = 8.dp))
+                WalletChip(balance, onClick = { model.openItem(view.wallet.row) }, modifier = Modifier.padding(end = 8.dp).guide(GuideMarks.wallet(model, view)))
             }
-            InitialAvatar(user.firstName) { model.open(DemoScreen.PROFILE) }
+            InitialAvatar(user.firstName, Modifier.guide(GuideMarks.profile(model))) { model.open(DemoScreen.PROFILE) }
         }
         Text("Hello, ${user.firstName}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
     }
@@ -129,7 +130,7 @@ private fun AskBar(model: AppModel, agentName: String) {
     StoreCard(padding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { model.open(DemoScreen.CHAT) }.padding(vertical = 8.dp).testTag("chat"),
+                Modifier.weight(1f).guide(GuideMarks.chat(agentName, "Ask $agentName")).clip(RoundedCornerShape(12.dp)).clickable { model.open(DemoScreen.CHAT) }.padding(vertical = 8.dp).testTag("chat"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -143,10 +144,10 @@ private fun AskBar(model: AppModel, agentName: String) {
                     Text("Pause, add, check your wallet…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            IconButton(onClick = { model.talk() }, modifier = Modifier.testTag("talk")) {
+            IconButton(onClick = { model.talk() }, modifier = Modifier.guide(GuideMarks.talk(agentName, "Talk to $agentName")).testTag("talk")) {
                 Icon(DemoIcons.Mic, contentDescription = "Talk to $agentName", tint = MaterialTheme.colorScheme.primary)
             }
-            IconButton(onClick = { model.callAgent() }, modifier = Modifier.testTag("call")) {
+            IconButton(onClick = { model.callAgent() }, modifier = Modifier.guide(GuideMarks.call(agentName, "Call $agentName")).testTag("call")) {
                 Icon(DemoIcons.Call, contentDescription = "Call $agentName", tint = MaterialTheme.colorScheme.primary)
             }
         }
@@ -157,13 +158,13 @@ private fun AskBar(model: AppModel, agentName: String) {
 
 @Composable
 private fun BasketCard(model: AppModel, pack: UseCasePack, store: UseCasePack.Store, view: Storefront.View) {
-    StoreCard(modifier = Modifier.testTag("store_basket")) {
+    StoreCard(modifier = Modifier.guide(GuideMarks.basket(store, view)).testTag("store_basket")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(store.basketTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 store.basketNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            TextButton(onClick = { model.open(DemoScreen.ITEMS) }, modifier = Modifier.testTag("store_basket_edit")) { Text("Edit") }
+            TextButton(onClick = { model.open(DemoScreen.ITEMS) }, modifier = Modifier.guide(GuideMarks.edit(model)).testTag("store_basket_edit")) { Text("Edit") }
         }
         if (view.nothingComing) {
             Text("Nothing is coming. Resume a subscription or add something.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -205,7 +206,7 @@ private fun AddOns(model: AppModel, pack: UseCasePack, store: UseCasePack.Store,
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         StoreSectionTitle(store.addOnsTitle)
         if (categories.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(Modifier.guide(GuideMarks.categories(store, categories, chosen) { chosen = it }), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     FilterChip(selected = chosen == null, onClick = { chosen = null }, label = { Text("All") }, colors = storeChipColors())
                 }
@@ -248,11 +249,12 @@ private fun AddOnTile(model: AppModel, pack: UseCasePack, line: Storefront.Line,
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(line.row.price ?: "", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (button != null) {
+                val mark = Modifier.guide(GuideMarks.addOn(model, pack, line))
                 if (added) {
                     OutlinedButton(
                         onClick = { model.press(button, line.row) },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                        modifier = Modifier.height(34.dp).testTag("action_${button.name}_${line.row.id}"),
+                        modifier = mark.height(34.dp).testTag("action_${button.name}_${line.row.id}"),
                     ) {
                         Icon(DemoIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text("Added", modifier = Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelLarge)
@@ -261,7 +263,7 @@ private fun AddOnTile(model: AppModel, pack: UseCasePack, line: Storefront.Line,
                     Button(
                         onClick = { model.press(button, line.row) },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                        modifier = Modifier.height(34.dp).testTag("action_${button.name}_${line.row.id}"),
+                        modifier = mark.height(34.dp).testTag("action_${button.name}_${line.row.id}"),
                     ) {
                         Icon(DemoIcons.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text("Add", modifier = Modifier.padding(start = 2.dp), style = MaterialTheme.typography.labelLarge)
@@ -273,13 +275,13 @@ private fun AddOnTile(model: AppModel, pack: UseCasePack, line: Storefront.Line,
 }
 
 @Composable
-private fun Banner(banner: UseCasePack.Store.Banner, onClick: () -> Unit) {
+private fun Banner(banner: UseCasePack.Store.Banner, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.fillMaxWidth().testTag("store_banner"),
+        modifier = modifier.fillMaxWidth().testTag("store_banner"),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("🧳", style = MaterialTheme.typography.headlineMedium)
@@ -294,7 +296,7 @@ private fun Banner(banner: UseCasePack.Store.Banner, onClick: () -> Unit) {
 
 @Composable
 private fun NextCallCard(model: AppModel, pack: UseCasePack, agentName: String) {
-    StoreCard(modifier = Modifier.testTag("store_next_call")) {
+    StoreCard(modifier = Modifier.guide(GuideMarks.nextCall(model, pack.call.title)).testTag("store_next_call")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
@@ -316,10 +318,10 @@ private fun NextCallCard(model: AppModel, pack: UseCasePack, agentName: String) 
             model.nextCall?.let { StatusChip(CallText.label(it.call.status), CallText.tone(it.call.status)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { model.book(DemoAgent.MAIN) }, enabled = !model.bookingOpen, modifier = Modifier.testTag("home_book")) {
+            FilledTonalButton(onClick = { model.book(DemoAgent.MAIN) }, enabled = !model.bookingOpen, modifier = Modifier.guide(GuideMarks.book(model, DemoAgent.MAIN)).testTag("home_book")) {
                 Text(pack.bookLabel(DemoAgent.MAIN))
             }
-            TextButton(onClick = { model.open(DemoScreen.CALLS) }) { Text("See calls") }
+            TextButton(onClick = { model.open(DemoScreen.CALLS) }, modifier = Modifier.guide(GuideMarks.seeCalls(model))) { Text("See calls") }
         }
     }
 }
@@ -333,7 +335,7 @@ private fun DemoControls(model: AppModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Memory", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 val (label, on) = model.memoryStatus
-                TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.testTag("memory_chip")) {
+                TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.guide(GuideMarks.memoryChip(model)).testTag("memory_chip")) {
                     StatusChip(label, if (on) Tone.POSITIVE else Tone.NEUTRAL)
                 }
             }

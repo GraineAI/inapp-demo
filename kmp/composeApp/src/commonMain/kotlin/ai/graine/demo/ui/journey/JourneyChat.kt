@@ -5,6 +5,8 @@ import ai.graine.demo.domain.OwnText
 import ai.graine.demo.journey.JourneyAgent
 import ai.graine.demo.journey.JourneyModel
 import ai.graine.demo.journey.JourneyText
+import ai.graine.demo.ui.JourneyMarks
+import ai.graine.demo.ui.guide
 import ai.graine.demo.ui.own.AnsweredLine
 import ai.graine.demo.ui.own.Bubble
 import ai.graine.demo.ui.own.Composer
@@ -16,6 +18,7 @@ import ai.graine.inapp.kmp.Graine
 import ai.graine.inapp.kmp.GraineChatRow
 import ai.graine.inapp.kmp.GraineChatRows
 import ai.graine.inapp.kmp.GraineChatStatus
+import ai.graine.inapp.kmp.compose.GraineGuidePrivate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -140,12 +143,15 @@ fun JourneyChat(
                     )
                 }
             }
+            // What is said is the person's own: the page guide knows only what stands around it, the plan card and the call button.
             items(rows, key = { it.key }) { row ->
-                when (row) {
-                    is GraineChatRow.Day -> Separator(GraineChatRows.dayLabel(row))
-                    is GraineChatRow.VoiceCall -> Separator(GraineChatRows.callLabel(DemoFormat.clock(row.at.toEpochMilliseconds())))
-                    is GraineChatRow.NewConversation -> Separator(row.label)
-                    is GraineChatRow.Turn -> Bubble(row.turn, onRetry = { chat.retry() })
+                GraineGuidePrivate {
+                    when (row) {
+                        is GraineChatRow.Day -> Separator(GraineChatRows.dayLabel(row))
+                        is GraineChatRow.VoiceCall -> Separator(GraineChatRows.callLabel(DemoFormat.clock(row.at.toEpochMilliseconds())))
+                        is GraineChatRow.NewConversation -> Separator(row.label)
+                        is GraineChatRow.Turn -> Bubble(row.turn, onRetry = { chat.retry() })
+                    }
                 }
             }
             if (typing) item(key = "typing") { TypingBubble(title) }
@@ -192,7 +198,7 @@ fun CoachChat(journey: JourneyModel, onMenu: () -> Unit) {
         starters = j.coach.starters,
         above = { PlanCard(journey) },
         actions = {
-            IconButton(onClick = { journey.callCoach() }, modifier = Modifier.testTag("journey_call_coach")) {
+            IconButton(onClick = { journey.callCoach() }, modifier = Modifier.guide(JourneyMarks.callCoach(journey)).testTag("journey_call_coach")) {
                 Icon(JourneyIcons.Call, contentDescription = "Call ${j.agents.coach.name}")
             }
         },
@@ -211,7 +217,7 @@ fun PlanCard(journey: JourneyModel) {
             Text(p.title, style = MaterialTheme.typography.bodyMedium)
             Text(JourneyText.planLine(r.line, p), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { journey.go(ai.graine.demo.journey.JourneyRoute.WEEK) }, modifier = Modifier.testTag("journey_open_week")) {
+                TextButton(onClick = { journey.go(ai.graine.demo.journey.JourneyRoute.WEEK) }, modifier = Modifier.guide(JourneyMarks.openPlan(journey)).testTag("journey_open_week")) {
                     Text(r.open)
                     Icon(JourneyIcons.Chevron, contentDescription = null)
                 }

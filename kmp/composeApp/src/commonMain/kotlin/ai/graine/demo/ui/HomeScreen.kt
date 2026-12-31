@@ -46,13 +46,13 @@ fun HomeScreen(model: AppModel) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(pack.home.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = { model.open(DemoScreen.PROFILE) }, modifier = Modifier.testTag("profile")) { Text("Profile") }
+                TextButton(onClick = { model.open(DemoScreen.PROFILE) }, modifier = Modifier.guide(GuideMarks.profile(model)).testTag("profile")) { Text("Profile") }
             }
             Text("Hello, ${user.firstName}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(pack.appTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val (label, on) = model.memoryStatus
-                TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.testTag("memory_chip")) {
+                TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.guide(GuideMarks.memoryChip(model)).testTag("memory_chip")) {
                     StatusChip(label, if (on) Tone.POSITIVE else Tone.NEUTRAL)
                 }
             }
@@ -64,16 +64,17 @@ fun HomeScreen(model: AppModel) {
 
         pack.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
-        DemoCard("${model.nameOf(DemoAgent.MAIN)}, your ${model.profile(DemoAgent.MAIN)?.role ?: pack.agentRole}") {
+        val agent = model.nameOf(DemoAgent.MAIN)
+        DemoCard("$agent, your ${model.profile(DemoAgent.MAIN)?.role ?: pack.agentRole}") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { model.talk() }, modifier = Modifier.weight(1f).testTag("talk")) { Text("Talk") }
-                FilledTonalButton(onClick = { model.open(DemoScreen.CHAT) }, modifier = Modifier.weight(1f).testTag("chat")) { Text("Chat") }
-                FilledTonalButton(onClick = { model.callAgent() }, modifier = Modifier.weight(1f).testTag("call")) { Text("Call") }
+                FilledTonalButton(onClick = { model.talk() }, modifier = Modifier.weight(1f).guide(GuideMarks.talk(agent)).testTag("talk")) { Text("Talk") }
+                FilledTonalButton(onClick = { model.open(DemoScreen.CHAT) }, modifier = Modifier.weight(1f).guide(GuideMarks.chat(agent)).testTag("chat")) { Text("Chat") }
+                FilledTonalButton(onClick = { model.callAgent() }, modifier = Modifier.weight(1f).guide(GuideMarks.call(agent)).testTag("call")) { Text("Call") }
             }
             FaceSwitch(model)
         }
 
-        DemoCard("Next scheduled call") {
+        DemoCard("Next scheduled call", modifier = Modifier.guide(GuideMarks.nextCall(model, "Next scheduled call"))) {
             val next = model.nextCall
             if (next != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -87,7 +88,7 @@ fun HomeScreen(model: AppModel) {
                 Text(if (model.callsLoading) "Loading…" else "No call booked.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { model.book(DemoAgent.MAIN) }, enabled = !model.bookingOpen, modifier = Modifier.testTag("home_book")) {
+                Button(onClick = { model.book(DemoAgent.MAIN) }, enabled = !model.bookingOpen, modifier = Modifier.guide(GuideMarks.book(model, DemoAgent.MAIN)).testTag("home_book")) {
                     Text(pack.bookLabel(DemoAgent.MAIN))
                 }
                 TextButton(onClick = { model.open(DemoScreen.CALLS) }) { Text(pack.call.title) }
@@ -95,7 +96,7 @@ fun HomeScreen(model: AppModel) {
         }
 
         pack.home.cards.forEach { card ->
-            DemoCard(card.title, modifier = Modifier.testTag("card_${card.id}"), onClick = { model.openTarget(card.target) }) {
+            DemoCard(card.title, modifier = Modifier.guide(GuideMarks.homeCard(model, card)).testTag("card_${card.id}"), onClick = { model.openTarget(card.target) }) {
                 Text(card.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -107,7 +108,7 @@ fun HomeScreen(model: AppModel) {
 @Composable
 internal fun FaceSwitch(model: AppModel) {
     val face by Graine.avatar.state.collectAsState()
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).guide(GuideMarks.face(model))) {
         Column(Modifier.weight(1f)) {
             Text("Show the agent's face", fontWeight = FontWeight.SemiBold)
             Text(

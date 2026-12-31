@@ -16,9 +16,11 @@ import ai.graine.inapp.kmp.compose.GraineAgentBar
 import ai.graine.inapp.kmp.compose.GraineAvatarFace
 import ai.graine.inapp.kmp.compose.GraineAvatarStage
 import ai.graine.inapp.kmp.compose.GraineCallScreen
+import ai.graine.inapp.kmp.compose.GraineGuidePrivate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,25 +87,34 @@ fun DemoApp(model: AppModel) {
                     if (Platform.ownCallScreenInPlace) JourneyCallHost(journey, Modifier.fillMaxSize())
                     return@Box
                 }
+                val voice = model.voiceAgent
+                val faceStage = model.faceStage
+                val call by Graine.calls.state.collectAsState()
+                // The page guide shows what the person sees: nothing of the tabs while another of the app's screens, or a
+                // call, covers them. An open chat and the face don't count: they make room when the agent shows something
+                // (AppModel.stepAside, guideMayDo).
+                val covered = call.showsCallScreen || model.endedCall != null || model.pastSessionsAgent != null ||
+                    model.ownBooking != null || model.publicStateOpen
                 when {
                     model.pack == null -> NoPacks()
                     model.user == null -> SignInScreen(model)
-                    else -> MainTabs(model)
+                    else -> GuideCovered(covered) { MainTabs(model) }
                 }
 
                 model.chatAgent?.let { agent ->
                     PlatformBackHandler { model.closeChat() }
-                    key(agent, model.ownDesign) { if (model.ownDesign) OwnChatScreen(model, agent) else ChatScreen(model, agent) }
+                    // What is said is the person's own: the page guide sees nothing of a chat.
+                    GraineGuidePrivate {
+                        key(agent, model.ownDesign) { if (model.ownDesign) OwnChatScreen(model, agent) else ChatScreen(model, agent) }
+                    }
                 }
 
-                val voice = model.voiceAgent
                 // THE FACE STAGE (SDK 0.15.4): with the face switch on, Talk with the main agent is the SDK's
                 // GraineAvatarStage — the agent's face edge to edge with the call drawn over it: name, role, LIVE and the
                 // call's time; the line being said; the agent's component (its loading card while it is on its way);
                 // Call, Mute, Chat, End (Cancel while connecting) and Speaker. The face draws inside the stage, so all of
                 // it sits on the video. Before the face's first frame the brand's picture stands in. Close ends the Talk.
                 val face by Graine.avatar.state.collectAsState()
-                val faceStage = model.faceOn && voice == DemoAgent.MAIN && !model.chatOpen && !model.ownDesign
                 if (faceStage && voice != null) {
                     Box(
                         Modifier.fillMaxSize().background(Color(0xFF111111)).testTag("face_stage")
@@ -123,11 +135,13 @@ fun DemoApp(model: AppModel) {
                     key(voice, model.ownDesign) {
                         if (model.ownDesign) {
                             // The app's own voice panel, over the screen it talks about, above the tab bar.
-                            OwnTalkPanel(
-                                model,
-                                voice,
-                                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 88.dp),
-                            )
+                            GraineGuidePrivate {
+                                OwnTalkPanel(
+                                    model,
+                                    voice,
+                                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 88.dp),
+                                )
+                            }
                         } else {
                             // The bar draws itself at the bottom of the band it is given, above the tab bar.
                             GraineAgentBar(
@@ -148,9 +162,10 @@ fun DemoApp(model: AppModel) {
                             .size(200.dp, 250.dp).clip(RoundedCornerShape(24.dp)).testTag("agent_face"),
                     )
                 }
+
                 model.pastSessionsAgent?.let { agent ->
                     PlatformBackHandler { if (model.transcript != null) model.closeTranscript() else model.closePastSessions() }
-                    PastSessionsScreen(model, agent)
+                    GraineGuidePrivate { PastSessionsScreen(model, agent) }
                 }
 
                 if (model.ownBooking != null) {
@@ -169,7 +184,8 @@ fun DemoApp(model: AppModel) {
                         if (model.notice == text) model.notice = null
                     }
                     Snackbar(
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 96.dp + if (model.chatAside != null) BACK_TO_CHAT else 0.dp),
                     ) { Text(text) }
                 }
 
@@ -179,7 +195,6 @@ fun DemoApp(model: AppModel) {
                     if (Platform.ownCallScreenInPlace) OwnCallHost(model, Modifier.fillMaxSize())
                 } else {
                     // A call — ringing, live, or a missed one to call back — on the SDK's call screen.
-                    val call by Graine.calls.state.collectAsState()
                     if (call.showsCallScreen) GraineCallScreen(Modifier.fillMaxSize())
                 }
             }
@@ -194,12 +209,15 @@ private fun MainTabs(model: AppModel) {
     if (model.profileOpen) PlatformBackHandler { model.closeProfile() }
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                tab(model, DemoTab.HOME, "Home", DemoIcons.Home)
-                tab(model, DemoTab.ITEMS, pack.items.title, DemoIcons.List)
-                tab(model, DemoTab.CALLS, "Calls", DemoIcons.Calendar)
-                tab(model, DemoTab.HELP, "Help", DemoIcons.Call)
-                tab(model, DemoTab.MEMORY, "Memory", DemoIcons.Info)
+            Column {
+                if (model.chatAside != null) BackToChat(model)
+                NavigationBar {
+                    tab(model, DemoTab.HOME, DemoIcons.Home)
+                    tab(model, DemoTab.ITEMS, DemoIcons.List)
+                    tab(model, DemoTab.CALLS, DemoIcons.Calendar)
+                    tab(model, DemoTab.HELP, DemoIcons.Call)
+                    tab(model, DemoTab.MEMORY, DemoIcons.Info)
+                }
             }
         },
     ) { padding ->
@@ -221,13 +239,30 @@ private fun MainTabs(model: AppModel) {
     }
 }
 
+private val BACK_TO_CHAT = 48.dp
+
+/** The chat moved aside for the page guide (AppModel.stepAside): this strip above the tabs takes the person back to it. */
 @Composable
-private fun RowScope.tab(model: AppModel, tab: DemoTab, label: String, icon: ImageVector) {
+private fun BackToChat(model: AppModel) {
+    Row(
+        Modifier.fillMaxWidth().height(BACK_TO_CHAT).background(MaterialTheme.colorScheme.secondaryContainer).guide(GuideMarks.backToChat(model))
+            .clickable(role = Role.Button) { model.backToChat() }.testTag("back_to_chat"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(DemoIcons.Chat, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+        Text("Back to the chat", color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun RowScope.tab(model: AppModel, tab: DemoTab, icon: ImageVector) {
     NavigationBarItem(
         selected = model.tab == tab,
         onClick = { model.select(tab) },
         icon = { Icon(icon, contentDescription = null) },
-        label = { Text(label, maxLines = 1) },
+        label = { Text(tab.label(model.pack), maxLines = 1) },
+        modifier = Modifier.guide(GuideMarks.tab(model, tab)),
     )
 }
 

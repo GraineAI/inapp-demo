@@ -56,7 +56,7 @@ fun ScheduledCallsScreen(model: AppModel) {
                 Button(
                     onClick = { model.book(DemoAgent.MAIN) },
                     enabled = !model.bookingOpen,
-                    modifier = Modifier.fillMaxWidth().testTag("book_call"),
+                    modifier = Modifier.fillMaxWidth().guide(GuideMarks.book(model, DemoAgent.MAIN)).testTag("book_call"),
                 ) { Text(pack.bookLabel(DemoAgent.MAIN)) }
                 Text(
                     hint ?: "${model.agentName} calls you at the time you choose. It rings like a phone call, even when the app is closed.",
@@ -68,7 +68,7 @@ fun ScheduledCallsScreen(model: AppModel) {
             model.callsError?.let { item { WarningText(it) } }
 
             val upcoming = model.upcomingCalls
-            item { Text("Upcoming", style = MaterialTheme.typography.titleSmall) }
+            item { Text("Upcoming", style = MaterialTheme.typography.titleSmall, modifier = Modifier.guide(GuideMarks.upcoming(model))) }
             if (upcoming.isEmpty()) {
                 item { Text(if (model.callsLoading) "Loading…" else "No upcoming calls.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -80,7 +80,7 @@ fun ScheduledCallsScreen(model: AppModel) {
                 items(past, key = { it.id }) { item -> CallRow(model, item, onCancel = null) }
             }
             item {
-                TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }) { Text("Call activity") }
+                TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }, modifier = Modifier.guide(GuideMarks.callActivity(model))) { Text("Call activity") }
             }
         }
     }
@@ -90,8 +90,8 @@ fun ScheduledCallsScreen(model: AppModel) {
             onDismissRequest = { cancelling = null },
             title = { Text("Cancel this call?") },
             text = { Text("${model.nameOf(item.agent)} · ${DemoFormat.time(item.call.at, nowMs())}") },
-            confirmButton = { TextButton(onClick = { model.cancelCall(item); cancelling = null }) { Text("Cancel call") } },
-            dismissButton = { TextButton(onClick = { cancelling = null }) { Text("Keep it") } },
+            confirmButton = { TextButton(onClick = { model.cancelCall(item); cancelling = null }, modifier = Modifier.guide(GuideMarks.cancelCallNow())) { Text("Cancel call") } },
+            dismissButton = { TextButton(onClick = { cancelling = null }, modifier = Modifier.guide(GuideMarks.keepCall { cancelling = null })) { Text("Keep it") } },
         )
     }
 }
@@ -111,7 +111,7 @@ private fun CallRow(model: AppModel, item: AgentCall, onCancel: (() -> Unit)?) {
             Column(horizontalAlignment = Alignment.End) {
                 StatusChip(CallText.label(call.status), CallText.tone(call.status))
                 if (onCancel != null && call.canCancel) {
-                    TextButton(onClick = onCancel, modifier = Modifier.testTag("cancel_${item.id}")) { Text("Cancel") }
+                    TextButton(onClick = onCancel, modifier = Modifier.guide(GuideMarks.cancelCall(item)).testTag("cancel_${item.id}")) { Text("Cancel") }
                 }
             }
         }

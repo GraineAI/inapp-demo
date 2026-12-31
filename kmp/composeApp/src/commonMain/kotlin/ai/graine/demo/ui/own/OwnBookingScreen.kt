@@ -5,8 +5,10 @@ import ai.graine.demo.domain.DemoFormat
 import ai.graine.demo.domain.OwnBooking
 import ai.graine.demo.domain.OwnText
 import ai.graine.demo.ui.AppModel
+import ai.graine.demo.ui.GuideMarks
 import ai.graine.demo.ui.StatusChip
 import ai.graine.demo.ui.WarningText
+import ai.graine.demo.ui.guide
 import ai.graine.demo.ui.nowMs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,7 +102,10 @@ fun OwnBookingScreen(model: AppModel) {
 
             item(key = "days") {
                 OwnLabel("Day")
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp).testTag("own_booking_days")) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 6.dp).guide(GuideMarks.bookingDay(model, b, today)).testTag("own_booking_days"),
+                ) {
                     items(b.days, key = { it.date.toString() }) { day ->
                         FilterChip(
                             selected = day.date == b.day,
@@ -125,7 +130,7 @@ fun OwnBookingScreen(model: AppModel) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.padding(top = 6.dp).testTag("own_booking_hours"),
+                    modifier = Modifier.padding(top = 6.dp).guide(GuideMarks.bookingHour(hours.map { it.first }, shown?.first) { hour = it }).testTag("own_booking_hours"),
                 ) {
                     hours.forEach { (h, _) ->
                         FilterChip(selected = h == shown?.first, onClick = { hour = h }, label = { Text(OwnText.hourLabel(h)) })
@@ -135,7 +140,7 @@ fun OwnBookingScreen(model: AppModel) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.padding(top = 8.dp).testTag("own_booking_times"),
+                        modifier = Modifier.padding(top = 8.dp).guide(GuideMarks.bookingTime(model, times, b.slot, zone)).testTag("own_booking_times"),
                     ) {
                         times.forEach { at ->
                             FilterChip(
@@ -163,7 +168,7 @@ fun OwnBookingScreen(model: AppModel) {
                     onValueChange = { model.setBookingReason(it) },
                     singleLine = true,
                     supportingText = { Text("${b.reason.length}/${OwnBooking.REASON_MAX}") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("own_booking_about"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).guide(GuideMarks.bookingReason(model, b)).testTag("own_booking_about"),
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pack.reasons(b.agent).forEach { r -> SuggestionChip(onClick = { model.setBookingReason(r) }, label = { Text(r) }) }
@@ -171,15 +176,16 @@ fun OwnBookingScreen(model: AppModel) {
             }
 
             item(key = "book") {
-                Button(onClick = { model.bookOwn() }, enabled = b.canBook, modifier = Modifier.fillMaxWidth().testTag("own_booking_book")) {
-                    Text(
-                        when {
-                            b.busy -> "Booking…"
-                            b.slot != null -> "Book ${DemoFormat.time(b.slot, nowMs())}"
-                            else -> "Pick a time"
-                        },
-                    )
+                val label = when {
+                    b.busy -> "Booking…"
+                    b.slot != null -> "Book ${DemoFormat.time(b.slot, nowMs())}"
+                    else -> "Pick a time"
                 }
+                Button(
+                    onClick = { model.bookOwn() },
+                    enabled = b.canBook,
+                    modifier = Modifier.fillMaxWidth().guide(GuideMarks.bookNow(model, b, label)).testTag("own_booking_book"),
+                ) { Text(label) }
                 b.refusal?.let { WarningText(it, Modifier.padding(top = 6.dp).testTag("own_booking_refusal")) }
                 b.booked?.let {
                     Text(
@@ -206,7 +212,7 @@ fun OwnBookingScreen(model: AppModel) {
                         item.call.reason?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                     StatusChip(CallText.label(item.call.status), CallText.tone(item.call.status))
-                    if (item.call.canCancel) TextButton(onClick = { model.cancelCall(item) }) { Text("Cancel") }
+                    if (item.call.canCancel) TextButton(onClick = { model.cancelCall(item) }, modifier = Modifier.guide(GuideMarks.cancelCall(item))) { Text("Cancel") }
                 }
             }
         }
