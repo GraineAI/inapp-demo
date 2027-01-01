@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,10 +48,15 @@ fun MemoryScreen(model: AppModel) {
     LaunchedEffect(model.user?.id) { model.refreshMemories() }
 
     PullToRefreshBox(isRefreshing = model.memoriesLoading, onRefresh = { model.refreshMemories() }, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = guideScrolls(rememberLazyListState()),
+            contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item { Text("Memory", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().guide(GuideMarks.memorySwitch(model))) {
                     Text("Let $agent remember our conversations", modifier = Modifier.weight(1f))
                     Switch(checked = model.memoryOn, onCheckedChange = { model.setMemory(it) }, modifier = Modifier.testTag("memory_switch"))
                 }
@@ -79,12 +85,14 @@ fun MemoryScreen(model: AppModel) {
                 }
             }
             items(model.memories, key = { it.id }) { memory ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(memory.text)
-                    (memory.updatedAt ?: memory.createdAt)?.let {
-                        Text(DemoFormat.time(it, System.currentTimeMillis()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                GuidePrivate {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(memory.text)
+                        (memory.updatedAt ?: memory.createdAt)?.let {
+                            Text(DemoFormat.time(it, System.currentTimeMillis()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        HorizontalDivider(Modifier.padding(top = 8.dp))
                     }
-                    HorizontalDivider(Modifier.padding(top = 8.dp))
                 }
             }
             item {
@@ -92,7 +100,7 @@ fun MemoryScreen(model: AppModel) {
                     onClick = { confirmErase = true },
                     enabled = !erasing,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("erase_memory"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).guide(GuideMarks.erase(model, enabled = !erasing)).testTag("erase_memory"),
                 ) { Text(if (erasing) "Erasing…" else "Erase everything $agent remembers") }
                 Text(
                     "This cannot be undone. Your ${pack.items.title.lowercase()} and scheduled calls are not affected.",
@@ -113,9 +121,12 @@ fun MemoryScreen(model: AppModel) {
                     confirmErase = false
                     erasing = true
                     model.forgetMemory { erasing = false }
-                }) { Text("Erase") }
+                }, modifier = Modifier.guide(GuideMarks.eraseNow())) { Text("Erase") }
             },
-            dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("Keep") } },
+            dismissButton = {
+                val keep = { confirmErase = false }
+                TextButton(onClick = keep, modifier = Modifier.guide(GuideMarks.keepMemory(keep))) { Text("Keep") }
+            },
         )
     }
 }

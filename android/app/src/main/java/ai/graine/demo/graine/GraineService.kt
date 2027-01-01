@@ -21,6 +21,7 @@ import ai.graine.inapp.GraineConfig
 import ai.graine.inapp.GraineError
 import ai.graine.inapp.GraineErrorCode
 import ai.graine.inapp.GraineField
+import ai.graine.inapp.GraineGuide
 import ai.graine.inapp.GraineInApp
 import ai.graine.inapp.GraineListener
 import ai.graine.inapp.GraineMemory
@@ -73,6 +74,16 @@ interface GraineClient {
     fun setScreen(context: DemoScreenContext?)
     fun registerAction(name: String, agent: DemoAgent, handler: (Map<String, Any?>) -> DemoActionResult)
     fun unregisterActions()
+
+    /**
+     * The page guide (SDK 0.16.0; the dashboard's Embed & Widgets → Page guide → In your apps): what the agent may see
+     * and use is marked on the screens (ui/GuideMarks.kt). [router] opens the screen it asks for; [mayDo] is the app's
+     * say before everything it does, by the action's name and the mark's; [stepAside] folds the app's own chat while
+     * the agent shows what is under it.
+     */
+    fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {}
+    /** A call rings or is live: its own screen covers the app. */
+    fun callCoversScreen(): Boolean = false
 
     // Scheduled calls, per agent
     /** The agent can be booked from the app now (the SDK's bookingAvailable). Read again after sign-in and when a session arrives. */
@@ -249,6 +260,16 @@ class GraineService private constructor(private val main: GraineInApp, private v
         registered.forEach { it() }
         registered.clear()
     }
+
+    // ── the page guide: one for the whole app, whichever agent the conversation is with ──
+
+    override fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {
+        GraineGuide.onNavigate(router)
+        GraineGuide.beforeAction { mayDo(it.name, it.target) }
+        GraineGuide.onStepAside = stepAside
+    }
+
+    override fun callCoversScreen(): Boolean = main.calls.call != null
 
     // ── scheduled calls ─────────────────────────────────────────────────────
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,12 +28,19 @@ import java.util.Date
 @Composable
 fun CallLogScreen(model: AppModel) {
     val agent = model.agentName
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = guideScrolls(rememberLazyListState()),
+        contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { model.closeCallLog() }) { Text("Back") }
+                TextButton(onClick = { model.closeCallLog() }, modifier = Modifier.guide(GuideMarks.back { model.closeCallLog() })) { Text("Back") }
                 Text("Call activity", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (model.callLog.entries.isNotEmpty()) TextButton(onClick = { model.clearCallLog() }) { Text("Clear") }
+                if (model.callLog.entries.isNotEmpty()) {
+                    TextButton(onClick = { model.clearCallLog() }, modifier = Modifier.guide(GuideMarks.clearCallActivity())) { Text("Clear") }
+                }
             }
         }
         if (model.callLog.entries.isEmpty()) {

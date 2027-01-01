@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,11 @@ import androidx.compose.ui.unit.dp
 fun ItemsScreen(model: AppModel) {
     val pack = model.pack ?: return
     val state = model.items ?: return
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = guideScrolls(rememberLazyListState()),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp),
+    ) {
         item {
             Text(pack.items.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp))
         }
@@ -52,7 +57,7 @@ fun ItemsScreen(model: AppModel) {
 private fun ItemRow(model: AppModel, pack: UseCasePack, state: ItemsState, row: UseCasePack.Row) {
     val expanded = model.expandedRowId == row.id
     Column(
-        Modifier.fillMaxWidth().clickable { model.toggleExpanded(row) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("item_${row.id}"),
+        Modifier.fillMaxWidth().guide(GuideMarks.row(model, row)).clickable { model.toggleExpanded(row) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("item_${row.id}"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -73,7 +78,10 @@ private fun ItemRow(model: AppModel, pack: UseCasePack, state: ItemsState, row: 
             if (buttons.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     buttons.forEach { action ->
-                        Button(onClick = { model.press(action, row) }, modifier = Modifier.testTag("action_${action.name}_${row.id}")) { Text(action.label) }
+                        Button(
+                            onClick = { model.press(action, row) },
+                            modifier = Modifier.guide(GuideMarks.rowAction(model, action, row)).testTag("action_${action.name}_${row.id}"),
+                        ) { Text(action.label) }
                     }
                 }
             }

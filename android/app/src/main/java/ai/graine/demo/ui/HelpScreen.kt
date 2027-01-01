@@ -34,7 +34,7 @@ fun HelpScreen(model: AppModel) {
     val name = profile?.name ?: "Help"
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(guideScrolls(rememberScrollState())).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
@@ -45,9 +45,9 @@ fun HelpScreen(model: AppModel) {
         if (model.isAvailable(DemoAgent.HELP)) {
             DemoCard(name) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    FilledTonalButton(onClick = { model.talk(DemoAgent.HELP) }, modifier = Modifier.weight(1f).testTag("help_talk")) { Text("Talk") }
-                    FilledTonalButton(onClick = { model.openChat(DemoAgent.HELP) }, modifier = Modifier.weight(1f).testTag("help_chat")) { Text("Chat") }
-                    FilledTonalButton(onClick = { model.callAgent(DemoAgent.HELP) }, modifier = Modifier.weight(1f).testTag("help_call")) { Text("Call") }
+                    FilledTonalButton(onClick = { model.talk(DemoAgent.HELP) }, modifier = Modifier.weight(1f).guide(GuideMarks.talk(name)).testTag("help_talk")) { Text("Talk") }
+                    FilledTonalButton(onClick = { model.openChat(DemoAgent.HELP) }, modifier = Modifier.weight(1f).guide(GuideMarks.chat(name)).testTag("help_chat")) { Text("Chat") }
+                    FilledTonalButton(onClick = { model.callAgent(DemoAgent.HELP) }, modifier = Modifier.weight(1f).guide(GuideMarks.call(name)).testTag("help_call")) { Text("Call") }
                 }
             }
             val starters = profile?.starters ?: emptyList()
@@ -56,7 +56,8 @@ fun HelpScreen(model: AppModel) {
                     starters.forEach { starter ->
                         Text(
                             starter,
-                            modifier = Modifier.fillMaxWidth().clickable { model.startChat(starter, DemoAgent.HELP) }.padding(vertical = 6.dp).testTag("help_starter"),
+                            modifier = Modifier.fillMaxWidth().guide(GuideMarks.starter(starter, name))
+                                .clickable { model.startChat(starter, DemoAgent.HELP) }.padding(vertical = 6.dp).testTag("help_starter"),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -72,7 +73,7 @@ fun HelpScreen(model: AppModel) {
                 val canBook = model.canBook(DemoAgent.HELP)
                 TextButton(
                     onClick = { model.book(DemoAgent.HELP) },
-                    modifier = Modifier.testTag("help_book"),
+                    modifier = Modifier.guide(GuideMarks.book(model, DemoAgent.HELP)).testTag("help_book"),
                 ) { Text(model.pack?.bookLabel(DemoAgent.HELP) ?: "Book a call") }
                 if (!canBook) {
                     Text(

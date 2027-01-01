@@ -9,6 +9,7 @@ import ai.graine.demo.domain.UseCasePack
 import ai.graine.demo.graine.CallEvent
 import ai.graine.demo.graine.GraineClient
 import ai.graine.demo.ui.KeyValueStore
+import ai.graine.inapp.GraineAvatarState
 import ai.graine.inapp.GraineCallStatus
 import ai.graine.inapp.GraineError
 import ai.graine.inapp.GraineMemory
@@ -182,6 +183,20 @@ class FakeGraineClient : GraineClient {
         nativeCalls += Triple(reason, variables, agent)
         return nativeCallId
     }
+
+    /** What the app gave the SDK for its page guide. */
+    class Guide(val router: (String) -> Boolean, val mayDo: (String, String?) -> Boolean, val stepAside: () -> Unit)
+    var guide: Guide? = null
+    override fun useGuide(router: (String) -> Boolean, mayDo: (action: String, name: String?) -> Boolean, stepAside: () -> Unit) {
+        guide = Guide(router, mayDo, stepAside)
+    }
+    /** A native call covers the app. */
+    var onCall = false
+    override fun callCoversScreen() = onCall
+
+    /** Tells the app what the SDK says of the agent's face. */
+    var face: ((GraineAvatarState) -> Unit)? = null
+    override fun watchAvatar(onChange: (GraineAvatarState) -> Unit): () -> Unit { face = onChange; return { face = null } }
 
     /** Run a registered action as an agent would (the main one unless named). */
     fun run(name: String, args: Map<String, Any?> = emptyMap(), agent: DemoAgent = DemoAgent.MAIN): DemoActionResult? =

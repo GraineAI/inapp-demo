@@ -30,8 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-/** The tabs along the bottom. Profile opens from Home. */
-enum class DemoTab { HOME, ITEMS, CALLS, HELP, MEMORY }
+/** The tabs along the bottom, each with the screen it opens. Profile opens from Home. */
+enum class DemoTab(val screen: DemoScreen) {
+    HOME(DemoScreen.HOME),
+    ITEMS(DemoScreen.ITEMS),
+    CALLS(DemoScreen.CALLS),
+    HELP(DemoScreen.HELP),
+    MEMORY(DemoScreen.MEMORY);
+
+    /** The words on it: the pack's for its list ("Medicines"). */
+    fun label(pack: UseCasePack?): String = if (this == ITEMS) screen.title(pack) else name.lowercase().replaceFirstChar { it.uppercase() }
+}
 
 /** Where the app keeps its few on-device choices (the pack, the call log). SharedPreferences in the app. */
 interface KeyValueStore {
@@ -68,6 +77,8 @@ class AppModel(
         private set
     var avatar by mutableStateOf(GraineAvatarState.OFF)
         private set
+    /** The face made room for what the page guide shows ([guideMayDo]): the voice bar carries the conversation. */
+    private var faceAside by mutableStateOf(false)
 
     init {
         graine.setFaceShown(faceOn)
@@ -77,12 +88,13 @@ class AppModel(
     /** Show (or stop showing) the agent's face: over the voice bar while a call in it has one, and on the call screen. */
     fun setFace(on: Boolean) {
         faceOn = on
+        faceAside = false
         store.putString(FACE_KEY, if (on) "1" else null)
         graine.setFaceShown(on)
     }
 
     /** The face is drawn over the voice bar: switched on, a call in the bar, and a face to show. */
-    val faceOverBar: Boolean get() = faceOn && voiceAgent != null && !chatOpen && avatar.showsFace
+    val faceOverBar: Boolean get() = faceOn && !faceAside && voiceAgent != null && !chatOpen && avatar.showsFace
 
     // Which pack, and who
     var pack by mutableStateOf(UseCasePacks.chosen(packs, store.getString(UseCasePacks.CHOICE_KEY)))
@@ -102,6 +114,9 @@ class AppModel(
         private set
     /** The agent whose chat is open full screen; null when no chat is open. */
     var chatAgent by mutableStateOf<DemoAgent?>(null)
+        private set
+    /** The agent whose chat moved aside so the page guide could show the screen under it ([stepAside]); null when none did. */
+    var chatAside by mutableStateOf<DemoAgent?>(null)
         private set
     /** The agent whose voice bar is up; null when none is. */
     var voiceAgent by mutableStateOf<DemoAgent?>(null)
@@ -159,6 +174,7 @@ class AppModel(
         graine.onSessionReady = { sessionArrived() }
         graine.onCallEvent = { record(it) }
         graine.onPastSessions = { agent, state -> if (agent == pastSessionsAgent) pastSessions = state }
+        graine.useGuide(router = ::guideOpens, mayDo = ::guideMayDo, stepAside = ::stepAside)
         registerActions()
         refreshBookable()
         agentMemoryEnabled = graine.agentMemoryEnabled
@@ -232,6 +248,7 @@ class AppModel(
         calls = emptyList()
         memories = emptyList()
         chatAgent = null
+        chatAside = null
         voiceAgent = null
         closePastSessions()
         profileOpen = false
@@ -342,6 +359,7 @@ class AppModel(
             voiceAgent = null
         }
         chatAgent = agent
+        chatAside = null
         describeScreen()
     }
 
@@ -360,6 +378,47 @@ class AppModel(
         describeScreen()
     }
 
+    // ── the page guide: its marks are in ui/GuideMarks.kt ───────────────────
+
+    /**
+     * The page guide's router (GraineGuide.onNavigate): opens the screen [to] names with the app's own navigation, and
+     * answers whether it did. A mark's route ("/medicines") or a screen as the person knows it ("Medicines", "Call
+     * activity"). Never the chat: a conversation opens with the person's own tap.
+     */
+    fun guideOpens(to: String): Boolean {
+        val asked = to.trim().trim('/').lowercase()
+        val screen = DemoScreen.values().firstOrNull { asked in listOf(it.key, it.contextName(pack).lowercase(), it.title(pack).lowercase()) }
+        if (user == null || screen == null || screen == DemoScreen.SIGN_IN || screen == DemoScreen.CHAT) return false
+        open(screen)
+        return true
+    }
+
+    /**
+     * The page guide is about to show something, and a chat covers it (GraineGuide.onStepAside): the chat folds to a
+     * strip above the tabs. Its conversation goes on; the SDK keeps it for 30 seconds after the guide's last action.
+     */
+    fun stepAside() {
+        val agent = chatAgent ?: return
+        closeChat()
+        chatAside = agent
+    }
+
+    /** That strip: the chat again, as it was. */
+    fun backToChat() {
+        chatAside?.let { openChat(it) }
+    }
+
+    /**
+     * The app's say before everything the page guide does (GraineGuide.beforeAction): GuideMarks.mayDo's list, and
+     * nothing at all while a call covers the app. The agent's face covers part of it too, but makes room: with a yes, the
+     * conversation goes on in the voice bar and the person sees what is shown. The face is back at the next Talk.
+     */
+    fun guideMayDo(action: String, name: String?): Boolean {
+        if (graine.callCoversScreen() || !GuideMarks.mayDo(action, name)) return false
+        if (voiceAgent != null && action != "page_read") faceAside = true
+        return true
+    }
+
     /** A starter chip: send it in that agent's chat, and show the chat. */
     fun startChat(text: String, agent: DemoAgent = DemoAgent.MAIN) {
         if (!isAvailable(agent)) return
@@ -372,6 +431,8 @@ class AppModel(
         if (!isAvailable(agent)) return
         if (voiceAgent != null && voiceAgent != agent) graine.endVoice()
         voiceAgent = agent
+        chatAside = null
+        faceAside = false
         graine.startVoice(agent)
     }
 

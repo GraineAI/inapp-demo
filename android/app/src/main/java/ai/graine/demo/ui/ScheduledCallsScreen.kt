@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,12 +45,17 @@ fun ScheduledCallsScreen(model: AppModel) {
     val canBook = model.canBook(DemoAgent.MAIN)
 
     PullToRefreshBox(isRefreshing = model.callsLoading, onRefresh = { model.refreshCalls() }, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = guideScrolls(rememberLazyListState()),
+            contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item {
                 Text(pack.call.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             }
             item {
-                Button(onClick = { model.book(DemoAgent.MAIN) }, modifier = Modifier.fillMaxWidth().testTag("book_call")) {
+                Button(onClick = { model.book(DemoAgent.MAIN) }, modifier = Modifier.fillMaxWidth().guide(GuideMarks.book(model, DemoAgent.MAIN)).testTag("book_call")) {
                     Text(pack.bookLabel(DemoAgent.MAIN))
                 }
                 Text(
@@ -63,7 +69,7 @@ fun ScheduledCallsScreen(model: AppModel) {
             model.callsError?.let { item { WarningText(it) } }
 
             val upcoming = model.upcomingCalls
-            item { Text("Upcoming", style = MaterialTheme.typography.titleSmall) }
+            item { Text("Upcoming", style = MaterialTheme.typography.titleSmall, modifier = Modifier.guide(GuideMarks.upcoming(model))) }
             if (upcoming.isEmpty()) {
                 item { Text(if (model.callsLoading) "Loading…" else "No upcoming calls.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -75,7 +81,7 @@ fun ScheduledCallsScreen(model: AppModel) {
                 items(past, key = { it.id }) { item -> CallRow(model, item, onCancel = null) }
             }
             item {
-                TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }) { Text("Call activity") }
+                TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }, modifier = Modifier.guide(GuideMarks.callActivity(model))) { Text("Call activity") }
             }
         }
     }
@@ -85,8 +91,13 @@ fun ScheduledCallsScreen(model: AppModel) {
             onDismissRequest = { cancelling = null },
             title = { Text("Cancel this call?") },
             text = { Text("${model.nameOf(item.agent)} · ${DemoFormat.time(item.call.at, System.currentTimeMillis())}") },
-            confirmButton = { TextButton(onClick = { model.cancelCall(item); cancelling = null }) { Text("Cancel call") } },
-            dismissButton = { TextButton(onClick = { cancelling = null }) { Text("Keep it") } },
+            confirmButton = {
+                TextButton(onClick = { model.cancelCall(item); cancelling = null }, modifier = Modifier.guide(GuideMarks.cancelCallNow())) { Text("Cancel call") }
+            },
+            dismissButton = {
+                val keep = { cancelling = null }
+                TextButton(onClick = keep, modifier = Modifier.guide(GuideMarks.keepCall(keep))) { Text("Keep it") }
+            },
         )
     }
 }
@@ -106,7 +117,7 @@ private fun CallRow(model: AppModel, item: AgentCall, onCancel: (() -> Unit)?) {
             Column(horizontalAlignment = Alignment.End) {
                 StatusChip(CallText.label(call.status), CallText.tone(call.status))
                 if (onCancel != null && call.canCancel) {
-                    TextButton(onClick = onCancel, modifier = Modifier.testTag("cancel_${item.id}")) { Text("Cancel") }
+                    TextButton(onClick = onCancel, modifier = Modifier.guide(GuideMarks.cancelCall(item)).testTag("cancel_${item.id}")) { Text("Cancel") }
                 }
             }
         }

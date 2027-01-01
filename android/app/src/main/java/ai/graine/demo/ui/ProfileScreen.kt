@@ -41,32 +41,36 @@ fun ProfileScreen(model: AppModel) {
     var confirmErase by remember { mutableStateOf(false) }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(guideScrolls(rememberScrollState())).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { model.closeProfile() }) { Text("Back") }
+            TextButton(onClick = { model.closeProfile() }, modifier = Modifier.guide(GuideMarks.back { model.closeProfile() })) { Text("Back") }
             Text("Profile", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         }
 
-        Section("Signed in as") {
-            Field("Name", user.name)
-            Field(pack.identifierLabel, user.id)
-            user.traits.keys.sorted().forEach { key -> Field(label(key), user.traits[key] ?: "") }
-            Field("Use case", pack.appTitle)
+        GuidePrivate {
+            Section("Signed in as") {
+                Field("Name", user.name)
+                Field(pack.identifierLabel, user.id)
+                user.traits.keys.sorted().forEach { key -> Field(label(key), user.traits[key] ?: "") }
+                Field("Use case", pack.appTitle)
+            }
         }
 
         Section("Memory") {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().guide(GuideMarks.memorySwitch(model))) {
                 Text("Let $agent remember our conversations", modifier = Modifier.weight(1f))
                 Switch(checked = model.memoryOn, onCheckedChange = { model.setMemory(it) })
             }
-            TextButton(onClick = { model.open(DemoScreen.MEMORY) }) { Text("What $agent remembers") }
-            TextButton(onClick = { confirmErase = true }) { Text("Erase everything $agent remembers", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = { model.open(DemoScreen.MEMORY) }, modifier = Modifier.guide(GuideMarks.remembers(model))) { Text("What $agent remembers") }
+            TextButton(onClick = { confirmErase = true }, modifier = Modifier.guide(GuideMarks.erase(model))) {
+                Text("Erase everything $agent remembers", color = MaterialTheme.colorScheme.error)
+            }
         }
 
         Section("Calls") {
-            TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }) { Text("Call activity") }
+            TextButton(onClick = { model.open(DemoScreen.CALL_LOG) }, modifier = Modifier.guide(GuideMarks.callActivity(model))) { Text("Call activity") }
             CallReadiness()
         }
 
@@ -83,7 +87,7 @@ fun ProfileScreen(model: AppModel) {
         OutlinedButton(
             onClick = { model.signOut() },
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().testTag("sign_out"),
+            modifier = Modifier.fillMaxWidth().guide(GuideMarks.signOut()).testTag("sign_out"),
         ) { Text("Sign out") }
         Spacer(Modifier.height(72.dp))
     }
@@ -93,8 +97,13 @@ fun ProfileScreen(model: AppModel) {
             onDismissRequest = { confirmErase = false },
             title = { Text("Erase everything $agent remembers about you?") },
             text = { Text("$agent will no longer recall anything from your earlier conversations.") },
-            confirmButton = { TextButton(onClick = { confirmErase = false; model.forgetMemory() }) { Text("Erase") } },
-            dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("Keep") } },
+            confirmButton = {
+                TextButton(onClick = { confirmErase = false; model.forgetMemory() }, modifier = Modifier.guide(GuideMarks.eraseNow())) { Text("Erase") }
+            },
+            dismissButton = {
+                val keep = { confirmErase = false }
+                TextButton(onClick = keep, modifier = Modifier.guide(GuideMarks.keepMemory(keep))) { Text("Keep") }
+            },
         )
     }
 }
