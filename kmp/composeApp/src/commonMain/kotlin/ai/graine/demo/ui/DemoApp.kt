@@ -24,6 +24,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -226,7 +227,8 @@ private fun MainTabs(model: AppModel, talkRoom: Dp) {
     Scaffold(
         bottomBar = {
             Column {
-                if (model.chatAside != null) BackToChat(model)
+                // Its place is there under an open chat already: what the guide shows as the chat folds is clear of it.
+                if (model.chatAside != null) BackToChat(model) else if (model.chatOpen) Spacer(Modifier.height(BACK_TO_CHAT))
                 NavigationBar {
                     tab(model, DemoTab.HOME, DemoIcons.Home)
                     tab(model, DemoTab.ITEMS, DemoIcons.List)
