@@ -4,6 +4,8 @@ import ai.graine.demo.domain.UseCasePack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /** Sign in (demo): pick the use case and a fictional user; consent to memory. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignInScreen(model: AppModel) {
     val pack = model.pack ?: return
@@ -45,7 +48,8 @@ fun SignInScreen(model: AppModel) {
 
         if (model.packs.size > 1) {
             Text("Use case", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            // They wrap: a third pack with its server's name does not fit beside the first two on a phone.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 model.packs.forEach { p ->
                     FilterChip(
                         selected = p.id == pack.id,

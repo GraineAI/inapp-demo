@@ -149,6 +149,9 @@ actual object Platform {
 actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) = Unit
 
 @Composable
+actual fun KeyboardGoesWithScreen() = Unit
+
+@Composable
 actual fun OnAppForeground(onForeground: () -> Unit) {
     val latest = androidx.compose.runtime.rememberUpdatedState(onForeground)
     androidx.compose.runtime.DisposableEffect(Unit) {

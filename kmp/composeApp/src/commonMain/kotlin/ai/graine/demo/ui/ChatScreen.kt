@@ -1,6 +1,7 @@
 package ai.graine.demo.ui
 
 import ai.graine.demo.domain.DemoAgent
+import ai.graine.demo.platform.KeyboardGoesWithScreen
 import ai.graine.inapp.kmp.compose.GraineChat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import kotlin.time.Clock
 @Composable
 fun ChatScreen(model: AppModel, agent: DemoAgent) {
     val pack = model.pack ?: return
+    KeyboardGoesWithScreen()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {

@@ -72,6 +72,10 @@ expect fun OnAppForeground(onForeground: () -> Unit)
 @Composable
 expect fun PlatformBackHandler(enabled: Boolean = true, onBack: () -> Unit)
 
+/** The keyboard goes when the screen this is on goes. Android leaves it open over the next screen; iOS closes it itself. */
+@Composable
+expect fun KeyboardGoesWithScreen()
+
 /**
  * Whether this phone can ring for the agent's calls: on Android, notifications
  * (13+) and full-screen calls (14+), each with a button to fix it. iOS rings
