@@ -126,6 +126,7 @@ iPhone: open the same Xcode project, choose your iPhone and **Run** (your team i
 | `…/domain/` | The pack model, the Items list, how calls read — no SDK rules re-implemented |
 | `…/ui/AppModel.kt` | The app's state and the agent's actions, run by effect in the pack's words |
 | `…/ui/*Screen.kt`, `DemoApp.kt` | Sign in · Home · Chat · Items · Scheduled calls · Memory · Profile · Help · Call activity |
+| `…/ui/GuideMarks.kt` | **The page guide's marks**: everything the agent may see, show and use on each screen, and what only the person taps, in one file ([The page guide](#the-page-guide)) |
 | `…/platform/Platform.kt` | What differs per platform: keys, storage, back gesture, call readiness |
 | `composeApp/src/androidMain/` | `DemoApplication`, `MainActivity`, notification permission (pushes: the SDK's own messaging service) |
 | `composeApp/src/iosMain/` | `MainViewController` (the shared UI for SwiftUI), Info.plist keys, UserDefaults |
@@ -204,6 +205,36 @@ The call screen on Android is a screen of its own: the SDK opens one for every c
 an activity declared in the app's manifest that draws the same shared composable iOS draws in place, over the lock
 screen too, and forwards its permission answers to `Graine.onRequestPermissionsResult`. Switching back to Graine's
 screens configures calls without it, and the SDK's own screen is back. Where a platform does not report what carries the voice conversation, Talk says "not reported".
+
+## The page guide
+
+With the agent's page guide on for apps
+([`agent-setup/SETUP.md`](../agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional), 6c), the agent sees
+this app's screens while a conversation is open: it puts a ring on what it is talking about, opens screens, adds an
+item, fills in a form, and reads out a balance or a status. A phone shows no cursor: the ring marks the place. The
+person's own touch stops it.
+
+It sees only what the app marked, and does only what the app gave it. Five things in the app's code:
+
+- **The marks**, all in `ui/GuideMarks.kt`, by screen. A screen puts one beside the control's own `onClick`:
+  `Modifier.guide(GuideMarks.edit(model))`. A mark's name is what the person reads on the control, and what the agent
+  does with it is the function the control itself runs: there is no second way to do anything.
+- **What only the person does** has a mark without a function: starting a chat or a call, cancelling one, topping up,
+  sharing or deleting data, erasing memory, signing out. The agent shows the button and asks for the tap.
+  `GuideMarks.mayDo`, asked before everything the agent does (`GraineGuide.beforeAction`), is the second lock: it
+  refuses such a name by itself.
+- **What the agent must not see** stands inside `GraineGuidePrivate`: who is signed in, what is remembered, tokens and
+  conversations. The weight on Progress can be typed and is never read.
+- **The router** is the app's own (`AppModel.guideOpens`, given to `GraineGuide.onNavigate`): `/deliveries`,
+  `/deliveries/<item>`, `/calls`, `/memory`, `/profile`. The chat is not among them: a conversation opens with the
+  person's tap.
+- **What covers the screen steps aside** (`AppModel.stepAside`, given to `GraineGuide.onStepAside`): the chat folds to
+  **Back to the chat** above the tabs and opens again with a tap; the agent's face makes room. Under a full-screen call
+  the app allows nothing until the call ends, and the agent says where things are instead.
+
+A row further down a long list is unknown until the list has scrolled to it: the agent scrolls, then sees it.
+`GuideMarksTest` runs every mark of every screen: one name each, through the app's own functions, and nothing of the
+person's own within the agent's reach. What to say, pack by pack: [`RUN-THE-DEMO.md`](../RUN-THE-DEMO.md#5-the-10-minute-demo).
 
 ## Calls on a real device
 

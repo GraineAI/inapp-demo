@@ -54,6 +54,12 @@ Widgets → Appearance → Avatar** — a portrait, **Standard** quality — ste
 [`agent-setup/SETUP.md`](agent-setup/SETUP.md#6b-the-agents-face-avatar--2-minutes-optional). Avatar minutes
 are charged on top of the call, only while the face is on screen.
 
+**The page guide (optional).** The agent shows people round the app while it talks with them: a ring on what they
+asked about, the next screen opened, a form filled in while they watch. For the main agent, **Embed & Widgets → Page
+guide → In your apps**: on, with its four boxes ticked — step by step in
+[`agent-setup/SETUP.md`](agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional). The lines that
+make the agent use it are in the pack's `prompt.md`; an agent set up earlier needs them added.
+
 ## 2. Ringing: push credentials
 
 Chat, voice and calls the person places work without this. For **Graine to ring** a booked call — and for
@@ -303,6 +309,7 @@ scheduling**, **Memory → People** and **Call History**.
 | 1:00 | Memory | Open **Memory**: what Asha remembers about Riya. Then **Chat** → **New conversation** → *"What do you remember about me?"* | Asha answers from memory, in a fresh conversation: the walking goal and check-ins after 7 pm; the dashboard's **People** tab shows the same |
 | 2:30 | A component | In the chat: *"Let's do my daily check-in."* | The daily check-in card; a tap answers it |
 | 3:30 | An action | *"Open my medicines"*, then *"I have taken my metformin"* | The app moves to Medicines; Metformin 500 mg turns **Taken today** |
+| 4:00 | The page guide | Home → **Talk** → *"Where do I mark my atorvastatin?"*, then *"Do it for me"*, then *"Sign me out"* | Asha opens Medicines and puts a ring round **Mark as taken**, with a few words beside it; then taps it, and the medicine turns **Taken today**. For signing out the ring goes round **Sign out**, and the tap stays Riya's |
 | 4:30 | Call the agent | Home → **Call Asha** | A phone-style call; Asha knows who is calling and where they were |
 | 5:00 | The agent's face | Home → **Show the agent's face** on → **Talk** (then **Call**) | Asha's live face above the voice bar, speaking with her voice, lips in sync; on the call screen too. The line under the switch says *The face is speaking.* Turn it off: voice only, at once |
 | 5:30 | Booking | **Calls** → **Schedule a consultation call** → a day and a time in the booking sheet → **Book call** → **Done** | The SDK's own booking sheet in Asha's design: the day, the time in 5-minute steps inside Asha's hours, the time zone, "What's it about?" already filled; the call **Scheduled**, with Cancel |
@@ -311,6 +318,20 @@ scheduling**, **Memory → People** and **Call History**.
 | 8:30 | Call History | Dashboard → **Call History** | Each conversation and call, with who it was: *Patient ID · MRN-000981* |
 | 9:15 | Continuity | Close the app completely, open it again, open **Chat** | The chat where they left it: the earlier messages under a day line, the call as one "Voice call" row; **New conversation** in the header |
 | 9:40 | Past sessions | In the chat, **Past sessions** (the website: the **Chat** section's Past sessions; Kotlin Multiplatform: in **Your own design**, the chat's menu) → open the newest | Riya's earlier chats, voice conversations and calls with Asha, newest first — when, how long, how it ended, the first words — and the tapped one's transcript, read only: the same sessions as the dashboard's **Call History** |
+
+**The page guide, pack by pack** — in **Talk** (or in the chat, which folds to **Back to the chat** while the agent shows
+something). The store's scenarios are in [`SCENARIOS.md`](agent-setup/retail-shopping/SCENARIOS.md), 11 to 14:
+
+| Pack | Say | What they see |
+|---|---|---|
+| Graine Bank, **Priya Nair** | *"Where do I freeze my card?"*, then *"Do it"* | **Cards** opens, the debit card opens, a ring goes round **Freeze card**; then Kabir taps it and the card turns **Frozen** |
+| | *"What's my daily limit?"* | Kabir reads it from the card on the screen: two lakh rupees |
+| | *"Call me in the evenings from now on"* | **Profile** opens, **Evenings** is chosen under **Preferences**, and **Save preferences** says **Saved.** (Kotlin Multiplatform) |
+| | *"Sign me out"* | The ring goes round **Sign out**; the tap is Priya's |
+| Graine Care, **Riya Sharma** | *"Where do I mark my metformin?"*, then *"Do it for me"* | **Medicines** opens with the ring round **Mark as taken**; then it turns **Taken today** |
+| | *"When is my next call?"* | Asha opens **Calls** and reads it from the screen |
+| | *"Cancel that call"* | The ring goes round **Cancel**, and Asha asks Riya to tap it |
+| | *"What do you remember about me? I want to erase it"* | **Memory** opens with the ring round **Erase everything Asha remembers**; the tap is Riya's |
 
 ## 6. Troubleshooting
 
@@ -373,6 +394,10 @@ scheduling**, **Memory → People** and **Call History**.
    arrive, or the agent's sign-in settings differ from the demo sign-in server's), or a server token's code. Every agent
    is set up on its own: the help agent needs its own apps and switches. Turning a switch off takes effect within 30
    seconds.
+13. **The agent describes a button but no ring appears** — for that agent, **Embed & Widgets → Page guide → In your
+   apps** is off, its change waits for an Admin's approval, or the app was not closed and opened again since (it reads
+   the agent's settings when it starts). During a phone-style call there is no ring: the call covers the app. The React
+   Native and Flutter apps have no page guide.
 
 ## 7. The Journey: an app's whole in-app journey (Kotlin Multiplatform)
 
@@ -413,6 +438,11 @@ All three: **Who is the user?** = **User ID**, memory on, Allowed domains `app:/
 | Today, Progress | The sidebar | Done today, water, streak, up next; completion, the weight trend, the weekly 1–5 |
 | Help & support | The sidebar | The support agent's chat |
 | Privacy | Account → **Download my data**, **Delete account** | One JSON file to the share sheet; everything forgotten and erased |
+
+**The page guide**, when it is on for the coach (Embed & Widgets → Page guide → **In your apps**): in the coach's chat,
+*"Show me what's left today"* opens **Today** and points at the next item; *"I had my breakfast"* ticks it; *"What's on
+Saturday?"* opens **My plan** on Saturday; *"My weight is 63 and a half today"* types it on **Progress**. Sharing the plan,
+**Download my data**, **Delete account** and **Log out** stay the person's own taps.
 
 **Without the agents** (a debug build, or Account → **Testing tools**): on the progress screen, **Load sample plan**
 stands in for the coach (the pack's sample week); on Today, **Simulate reminder** opens the next check-in.

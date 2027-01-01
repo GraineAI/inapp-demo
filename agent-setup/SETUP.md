@@ -99,6 +99,35 @@ the face appears above the voice bar — or **Call**, where the call screen draw
 the voice panel by itself. Native calls show the face only with the WebRTC module (every demo app includes
 it) and a call on WebRTC.
 
+## 6c. The page guide in your app — 1 minute (optional)
+The agent shows people round the app while it talks with them: a ring on the button they asked about, with a few
+words beside it; the next screen opened; an item added, or a form filled in, while they watch. It sees only what
+the app marked for it, and what it taps is the app's own button. **Agent → Embed & Widgets → Page guide**, the
+card **In your apps**:
+- Switch it on, then tick the four boxes:
+  - **Tap buttons, links and tabs**: opens the wallet, adds an item to tomorrow, freezes a card, marks a dose as
+    taken, when the person asks.
+  - **Type into fields**: what the agent should call them, in Profile → Preferences.
+  - **Choose options, tick boxes and switches**: the best time to call, one kind of add-on.
+  - **Open other screens**: "Show me my calls", from anywhere in the app.
+- **Name** and **Cursor colour**, on the same page, are the name on the ring and its colour. A phone shows no
+  cursor: the ring marks the place.
+- **Save**. If your workspace asks an Admin to approve changes to a live agent, the guide starts once they have.
+  Then close the app and open it again: it reads the agent's settings when it starts.
+- **An agent you set up earlier**: copy the lines that begin *When what is on the screen is listed for you* from the
+  pack's `prompt.md` (under **Using the app**) into its prompt, so that it shows instead of only describing.
+
+With a box left off, the agent still shows where things are, scrolls, and reads out what the app lets it read.
+Whatever the boxes say, some taps stay the person's own: starting a chat or a call, topping up, cancelling a call,
+erasing memory, deleting an account and signing out. There the agent puts the ring on the button and asks them to
+tap it.
+
+The iPhone, Android and Kotlin Multiplatform apps have it (SDK 0.16.0 and later); the form in Profile →
+Preferences is in the Kotlin Multiplatform app. Each agent has its own switch: turn it on for the help agent too
+if you want it on the **Help** screen. With the agent's face on, the face makes room while something is shown. A
+phone-style call covers the app, so there the agent says where things are. The website has its own switch, on the
+same page ([`web/README.md`](../web/README.md#the-page-guide)).
+
 ## 7. Run an app — 1 minute
 Put the publishable key into the app's configuration and start it (root `README.md`, *Run*). Sign in as
 one of the fictional people, then run the QA checklist in the root README.
@@ -151,3 +180,5 @@ The demo apps never carry a secret. Their user's server token comes from a serve
 - **Booking says "does not take bookings from the app"** → *Users, from your app* is off.
 - **A booked call never rings** → In-app calling is not verified for this app's bundle ID / package, or
   the phone is a simulator (rings need a real device).
+- **The agent describes a button but no ring appears** → Page guide → **In your apps** is off for that agent, its
+  change waits for an Admin's approval, or the app was not closed and opened again since.

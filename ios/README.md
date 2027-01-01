@@ -51,6 +51,7 @@ packages.
 | `GraineDemo/Domain/` | The pack model, the Items list, call presentation, how past sessions read — no SDK rules re-implemented |
 | `GraineDemo/App/AppModel.swift` | The app's state and the agent's actions, run by effect in the pack's words |
 | `GraineDemo/Screens/` | Sign in · Home · Chat · Items · Scheduled calls · Memory · Profile · Call activity · Past sessions |
+| `GraineDemo/Screens/GuideMarks.swift` | **The page guide's marks**: everything the agent may see, show and use on each screen, and what only the person taps ([The page guide](#the-page-guide)) |
 | `GraineDemoTests/` | Unit tests against a fake SDK client (`xcodebuild test`, any iOS 16+ simulator) |
 
 ## Two agents in one app
@@ -70,6 +71,24 @@ drawn in the agent's design — so the app has no booking screen of its own. The
 starts the sheet's "What's it about?". The button is enabled while the agent's `bookingAvailable` is true;
 otherwise it stays on screen, disabled, with "Booking needs, in Graine UI: users may book (Calls & scheduling), this app's push keys (Workspace settings → In-app calling), and Who is the user? set to this pack's ID." After a booking, the
 **Calls** list is read again; there each call has its status and, while it can be, **Cancel**.
+
+## The page guide
+
+With the agent's page guide on for apps
+([`agent-setup/SETUP.md`](../agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional), 6c), the agent
+shows people round this app while they talk: a ring on what it is talking about, the next screen opened, a card frozen
+or a dose marked as taken when they ask. Every mark is in `Screens/GuideMarks.swift`, and a screen puts
+one beside the control's own action: `.guide(GuideMarks.callActivity(model))`. What the agent does with it is the
+function the control itself runs.
+
+- What only the person does has a mark without a function: starting a chat or a call, cancelling one, clearing the call
+  list, erasing memory, signing out. The agent shows the button and asks for the tap; `GuideMarks.mayDo` refuses such a
+  name by itself, as a second lock.
+- Who is signed in, what is remembered and the conversations are private: the agent never sees them.
+- Screens open through the app's own router (`AppModel.guideOpens`). The chat folds to **Back to the chat** while the
+  agent shows something, and opens again with a tap.
+- The tab bar is the system's own, so the app says where each tab is itself (`TabMarks`, with `GraineGuide.register`).
+- `GuideTests` runs every mark of every screen.
 
 ## Past sessions
 

@@ -28,6 +28,7 @@ store: fresh milk and groceries delivered every morning before 7 am, on subscrip
 | Components | the four below, from `components.json`, selected for this agent |
 | Appearance → Chat window → Suggestions | optional: “What's coming tomorrow?”, “Skip tomorrow's milk”, “Add something to tomorrow”, “What do you remember about me?” |
 | Appearance → Avatar | optional: **Show a live face on calls** on, a licensed or fictional portrait, Quality **Standard** (see `../SETUP.md`, 6b) |
+| Page guide → In your apps | optional: **on**, all four boxes ticked. Tara shows where things are and, when asked, opens screens, adds to tomorrow's basket and fills in preferences. Topping up, cancelling a call, erasing memory and signing out stay the customer's own taps (see `../SETUP.md`, 6c) |
 
 | Component | Template (kind) | Tool name |
 |---|---|---|

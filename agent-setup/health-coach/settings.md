@@ -25,6 +25,7 @@ apps exactly (they read them from `usecases/health-coach.json`).
 | App actions → Import from JSON | **`actions.json`**, then **Save** (saving is what gives the agent the actions) |
 | Components | the three below, from `components.json`, selected for this agent |
 | Appearance → Chat window → Suggestions | optional: “What is due today?”, “I have a new symptom”, “Book a check-in call”, “What do you remember about me?” |
+| Page guide → In your apps | optional: **on**, all four boxes ticked. Asha shows where things are and, when asked, opens a medicine, marks it as taken and fills in preferences. Cancelling a call, erasing memory and signing out stay the patient's own taps (see `../SETUP.md`, 6c) |
 
 | Component | Template (kind) | Tool name |
 |---|---|---|

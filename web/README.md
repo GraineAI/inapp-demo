@@ -134,8 +134,10 @@ Try it, signed in:
 - Press any key or click while it works: it stops after the step it is on, and asks before going on.
 
 What the agent remembers, and past sessions' first words and transcripts, are marked
-`data-graine-private`: the guide never reads them, just as the screen context never quotes them. The
-apps have no page cursor; there the agent acts through the pack's own actions.
+`data-graine-private`: the guide never reads them, just as the screen context never quotes them.
+
+The iPhone, Android and Kotlin Multiplatform apps have the guide too, with a ring in place of the cursor:
+[`agent-setup/SETUP.md`](../agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional), 6c.
 
 ## Notices at the top of the page
 

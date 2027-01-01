@@ -25,6 +25,7 @@ apps exactly (they read them from `usecases/banking-support.json`).
 | App actions → Import from JSON | **`actions.json`**, then **Save** (saving is what gives the agent the actions) |
 | Components | the three below, from `components.json`, selected for this agent |
 | Appearance → Chat window → Suggestions | optional: “Freeze my card”, “Show my cards”, “Book a callback”, “What do you remember about me?” |
+| Page guide → In your apps | optional: **on**, all four boxes ticked. Kabir shows where things are and, when asked, opens a card, reads its limit, freezes or unfreezes it and fills in preferences. Cancelling a call, erasing memory and signing out stay the customer's own taps (see `../SETUP.md`, 6c) |
 
 | Component | Template (kind) | Tool name |
 |---|---|---|

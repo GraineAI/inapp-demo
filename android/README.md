@@ -54,6 +54,8 @@ checkout in place of the published artifacts. Remove the line to go back.
 | `…/domain/` | The pack model, the Items list, call presentation, how past sessions read — no SDK rules re-implemented |
 | `…/ui/AppModel.kt` | The app's state and the agent's actions, run by effect in the pack's words |
 | `…/ui/*Screen.kt` | Sign in · Home · Chat · Items · Scheduled calls · Memory · Profile · Call activity · Past sessions |
+| `…/ui/GuideMarks.kt` | **The page guide's marks**: everything the agent may see, show and use on each screen, and what only the person taps ([The page guide](#the-page-guide)) |
+| `…/ui/GuideTarget.kt` | How a mark on a Compose control reaches the SDK, once for the whole app |
 | `…/notify/NotificationAccess.kt` | Notification permission (Android 13+) and full-screen calls (Android 14+) |
 | `app/src/test/` | Unit tests against a fake SDK client: `./gradlew testDebugUnitTest` |
 
@@ -75,6 +77,25 @@ drawn in the agent's design — so the app has no booking screen of its own. The
 which starts the sheet's "What's it about?". The button is enabled while the agent's `bookingAvailable` is
 true; otherwise it stays on screen, disabled, with "Booking needs, in Graine UI: users may book (Calls & scheduling), this app's push keys (Workspace settings → In-app calling), and Who is the user? set to this pack's ID." After a booking,
 the **Calls** list is read again; there each call has its status and, while it can be, **Cancel**.
+
+## The page guide
+
+With the agent's page guide on for apps
+([`agent-setup/SETUP.md`](../agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional), 6c), the agent
+shows people round this app while they talk: a ring on what it is talking about, the next screen opened, a card frozen
+or a dose marked as taken when they ask. Every mark is in `ui/GuideMarks.kt`, and a screen puts one beside
+the control's own `onClick`: `Modifier.guide(GuideMarks.callActivity(model))`. What the agent does with it is the
+function the control itself runs.
+
+- What only the person does has a mark without a function: starting a chat or a call, cancelling one, clearing the call
+  list, erasing memory, signing out. The agent shows the button and asks for the tap; `GuideMarks.mayDo` refuses such a
+  name by itself, as a second lock.
+- Who is signed in, what is remembered and the conversations are private: the agent never sees them.
+- Screens open through the app's own router (`AppModel.guideOpens`). The chat folds to **Back to the chat** while the
+  agent shows something, and opens again with a tap.
+- `GuideTarget.kt` joins Compose to the SDK (`GraineGuide.register`), once for the whole app. An app built with Android
+  views needs only `GraineGuide.mark(view, "Save")`.
+- `GuideTest` runs every mark of every screen.
 
 ## Past sessions
 

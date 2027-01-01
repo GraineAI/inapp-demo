@@ -13,6 +13,8 @@ on the sign-in screen.
 - Both agents set up as in `settings.md` and `help-settings.md`, their publishable keys in the app's configuration,
   **Show a live face on calls** on for Tara, and the app's push credentials verified in the workspace (for the
   ring in scenario 7).
+- For scenarios 11 to 14, Tara's **Page guide → In your apps** on, all four boxes ticked (`../SETUP.md`, 6c), and
+  the app closed and opened again after saving.
 - Sign in once as each household and sign out again, so the first sign-in of the demo is quick.
 - Changes in the app last for the app session: sign out and back in to start from the pack's starting state.
 
@@ -119,6 +121,39 @@ Ask: *"Do you deliver on Sundays?"*, *"How much is A2 milk?"*, *"Until when can 
 
 Tara answers from the store's knowledge base: every morning including Sundays, ninety rupees a litre, until 11 pm.
 
+## 11. "Where's my wallet?" — the agent shows, not only tells (Ananya, Talk)
+
+Tap **Talk** on Home and say: *"Where's my wallet?"* A ring goes round **Wallet**, with a few words beside it, while
+Tara says what it is. Then: *"Open it. How much do I have left?"* The wallet opens and Tara reads the balance: two
+hundred and forty rupees.
+
+Say: *"Top it up with five hundred."* The ring goes round **+ ₹500**, and Tara asks Ananya to tap it.
+
+Point out: paying is always the customer's own tap. The ring is on the app's own button, in the app's own screen.
+
+## 12. "Show me the fruits, and add the bananas to tomorrow" — done while they watch (Ananya, Talk)
+
+Tara scrolls to **Add to tomorrow**, chooses **Fruits** and taps **Add** on the bananas. **Tomorrow, before 7 am** has
+one more line, and Tara says the new total from the screen. Then: *"Actually, take the bread out."* The bread leaves
+the basket the same way.
+
+Point out: every step is the app's own button. The customer can touch the screen at any moment, and the guide stops.
+
+## 13. "I'd like calls in the evening, and please call me Anu" — a form filled in one go (Ananya, Talk)
+
+Tara opens **Profile**, chooses **Evenings** under **Preferences**, types *Anu* a few letters at a time and taps **Save
+preferences**. The app says **Saved.**
+
+Point out: one sentence, three steps, on the customer's own screen.
+
+## 14. "Erase everything you remember about me" — the taps that stay the customer's (Ananya, Talk)
+
+Tara opens **Memory**, puts the ring round **Erase everything Tara remembers** and asks Ananya to tap it. The app never
+lets the agent erase, sign out, cancel a call or pay.
+
+In the chat it is the same: the chat folds to **Back to the chat** above the tabs while Tara shows something, and opens
+again with a tap.
+
 ## If something doesn't happen
 
 - **The agent says it can't do something the app shows**: the app actions were imported but not saved
@@ -129,3 +164,5 @@ Tara answers from the store's knowledge base: every morning including Sundays, n
 - **The booked call never rings**: the app's push credentials are not verified in the workspace, or the phone is a
   simulator.
 - **No face**: Avatar is off for Tara, or the call fell back from WebRTC.
+- **Tara describes a button but no ring appears**: Page guide → **In your apps** is off for Tara, its change waits for an
+  Admin's approval, or the app was not closed and opened again since.

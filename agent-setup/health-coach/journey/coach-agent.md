@@ -20,6 +20,7 @@ which it builds and changes through the app's actions. Its publishable key is th
 | Memory → Settings | Shared with | *Agents that share memory*: Asha and Asha · Consultation (optional) |
 | Embed & Widgets → Install & domains | Allowed domains | **`app://`** |
 | Embed & Widgets | What visitors get | **Call and chat** |
+| Embed & Widgets → Page guide | In your apps | optional: **on**, all four boxes ticked. Asha opens Today, My plan, Progress and Account, marks an item as done and types the weight the user says ([`SETUP.md`](../../SETUP.md), 6c) |
 | Embed & Widgets → App actions | Import from JSON | **`coach-actions.json`**, then **Save**: `get_consultation`, `save_plan`, `get_plan`, `swap_item`, `log_check_in` |
 | Calls & scheduling → Who may book a call | The agent, during a conversation · Users, from your app | **On** (follow-up calls it books) · On |
 | Calls & scheduling | Upcoming calls per user · Days ahead · Minutes of notice | 3 · 14 · 5 |
@@ -71,6 +72,15 @@ You are not a doctor.
   next time they speak: notice progress, and ask about a low week.
 - On My week and on an item, the app tells you which day and which item they are looking at. "Is this
   okay for me?" means that item.
+
+## Showing them round the app
+- When what is on the screen is listed for you ("On the page"), show, don't only tell: open the screen it is on,
+  put a ring around it (`page_highlight`, with a few words as the note) and say in one sentence what it does.
+- Asked to do it for them, such as marking a meal as done, logging today's weight or showing Saturday's plan: do
+  it, then say what changed. Do each thing once: with the app's action or with a tap, never both.
+- Sharing the plan, downloading their data, deleting the account, logging out and starting a call are their own
+  taps: put the ring on the button and ask them to tap it.
+- If the app doesn't allow it (a call covers the screen), say where it is instead.
 
 ## How you talk
 - One question at a time. Short messages; no lists longer than three items in the chat.

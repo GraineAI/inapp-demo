@@ -53,6 +53,7 @@ All people, cards and orders are fictional.
 | Voice in the assistant bar | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Screen context on every screen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | App actions the assistant runs: open a screen, open an item, change an item's status | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| The page guide: while they talk, the assistant puts a ring on what it means, opens screens, and taps and fills in what the app allows | — | — | ✓ ¹¹ | ✓ ¹¹ | ✓ ¹¹ | ✓ ¹¹ |
 | Call the assistant (a phone-style call) | ✓ | ✓ | ✓ | ✓ | — | ✓ |
 | The agent's face (Avatar): **Show the agent's face** — over the voice bar and on the call screen; the website's panel draws it by itself | — | — | ✓ ⁷ | ✓ ⁷ | ✓ | ✓ ⁷ |
 | Book a call — the SDK's booking sheet (day, time, the time zone, an optional note) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -90,6 +91,11 @@ All people, cards and orders are fictional.
     ([`agent-setup/SETUP.md`](agent-setup/SETUP.md)). Native calls show it with the WebRTC module, which every app
     here includes. React Native and Flutter: their SDK releases with the face are still to come; these two apps do
     not show it yet.
+11. The page guide needs SDK 0.16.0 (iOS, Android and Kotlin Multiplatform) or website loader 1.8.0, and **Page guide**
+    turned on for the agent — for the apps, its card **In your apps**
+    ([`agent-setup/SETUP.md`](agent-setup/SETUP.md#6c-the-page-guide-in-your-app--1-minute-optional)). On the website
+    the agent has a cursor; in an app a ring marks the place. The form it types into, Profile → Preferences, is in the
+    Kotlin Multiplatform app and on the website.
 
 ## What the SDK does, and what your app does
 
@@ -277,6 +283,9 @@ works on **real devices**, with the app installed from your own build:
 - [ ] Screen context: on the list screen, ask "what is due today?" — the assistant answers from the screen.
 - [ ] Actions: "open my medicines" navigates; "I have taken my metformin" marks it **Taken today**; asking
       again says it is already done; another person's item is refused.
+- [ ] The page guide (iOS, Android, Kotlin Multiplatform; switched on for the agent): in **Talk**, "where are my calls?"
+      puts a ring round the **Calls** tab and "open them" opens it; "sign me out" puts the ring round **Sign out** and
+      leaves the tap to you; in the chat, the chat folds to **Back to the chat** while the assistant shows something.
 - [ ] **Call Asha** places a phone-style call; the assistant knows the user called.
 - [ ] Booking: the pack's booking button opens the SDK's booking sheet in the agent's design — day chips,
       the time in 5-minute steps inside what the agent allows, the time zone, "What's it about?" filled with
